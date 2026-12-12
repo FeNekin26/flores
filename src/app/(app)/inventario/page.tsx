@@ -1,3 +1,77 @@
-export default function Page() {
-  return <p>En construcción</p>;
+import Link from 'next/link';
+import { createClient, getSesion } from '@/lib/supabase/server';
+import { Badge } from '@/components/ui/Badge';
+import { Card } from '@/components/ui/Card';
+import { CierreSemanaDialog } from '@/components/CierreSemanaDialog';
+import { MovimientoDialog } from '@/components/MovimientoDialog';
+
+type Fila = { producto_id: number; tipo: string; tamano: string; nombre: string; fisico: number; reservado: number; disponible: number; stock_bajo: boolean; costo: number };
+const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tipo?: string; tamano?: string }> }) {
+  const sp = await searchParams;
+  const esAdmin = (await getSesion())?.rol === 'admin';
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('v_stock').select('producto_id, tipo, tamano, nombre, fisico, reservado, disponible, stock_bajo, costo').order('tipo').order('tamano');
+  if (error) return <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudo cargar el inventario. Intente nuevamente.</p>;
+  const todas = (data ?? []) as Fila[];
+  const tipos = [...new Set(todas.map((f) => f.tipo))];
+  const tamanos = [...new Set(todas.map((f) => f.tamano))];
+  const filas = todas.filter((f) => (!sp.tipo || f.tipo === sp.tipo) && (!sp.tamano || f.tamano === sp.tamano));
+  const suma = (k: 'fisico' | 'reservado' | 'disponible') => filas.reduce((a, f) => a + f[k], 0);
+  const resumen = [['Físico', suma('fisico')], ['Reservado', suma('reservado')], ['Disponible', suma('disponible')], ['Stock bajo', filas.filter((f) => f.stock_bajo).length]] as const;
+
+  const Acciones = ({ f }: { f: Fila }) => (
+    <span className="flex flex-wrap gap-2">
+      {esAdmin && <MovimientoDialog tipo="inicial" productoId={f.producto_id} nombre={f.nombre} costo={f.costo} />}
+      <MovimientoDialog tipo="reposicion" productoId={f.producto_id} nombre={f.nombre} costo={f.costo} />
+      <MovimientoDialog tipo="merma" productoId={f.producto_id} nombre={f.nombre} costo={f.costo} />
+      {esAdmin && <MovimientoDialog tipo="ajuste" productoId={f.producto_id} nombre={f.nombre} costo={f.costo} />}
+    </span>
+  );
+
+  return (
+    <div className="max-w-5xl space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-semibold">Inventario</h1>
+        <div className="flex gap-2">
+          <Link href="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-lg border border-[#2f6b4f]/40 px-4 font-medium text-[#2f6b4f]">Movimientos</Link>
+          {esAdmin && <CierreSemanaDialog sobrantes={todas.filter((f) => f.fisico > 0).map((f) => ({ id: f.producto_id, nombre: f.nombre, fisico: f.fisico, costo: f.costo }))} />}
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
+        {resumen.map(([t, v]) => <Card key={t} className="!p-3"><p className="text-sm text-[#1f2a24]/70">{t}</p><p className="text-2xl font-semibold">{v}</p></Card>)}
+      </div>
+      <form className="flex flex-wrap gap-2">
+        <select name="tipo" aria-label="Tipo" defaultValue={sp.tipo ?? ''} className={caja}><option value="">Todos los tipos</option>{tipos.map((t) => <option key={t}>{t}</option>)}</select>
+        <select name="tamano" aria-label="Tamaño" defaultValue={sp.tamano ?? ''} className={caja}><option value="">Todos los tamaños</option>{tamanos.map((t) => <option key={t}>{t}</option>)}</select>
+        <button className={`${caja} font-medium`}>Filtrar</button>
+      </form>
+      {filas.length === 0 ? <Card><p className="text-sm">No hay productos que coincidan.</p></Card> : (
+        <>
+          <ul className="space-y-2 md:hidden">
+            {filas.map((f) => (
+              <li key={f.producto_id} className="space-y-2 rounded-xl border border-[#2f6b4f]/15 bg-white p-3">
+                <span className="flex items-center justify-between gap-2"><b>{f.nombre}</b>{f.stock_bajo && <Badge tono="rojo">Stock bajo</Badge>}</span>
+                <span className="block text-sm">Físico {f.fisico} · Reservado {f.reservado} · Disponible {f.disponible}</span>
+                <Acciones f={f} />
+              </li>
+            ))}
+          </ul>
+          <table className="hidden w-full text-sm md:table">
+            <thead><tr className="border-b border-[#2f6b4f]/20 text-left"><th className="py-2">Tipo</th><th>Tamaño</th><th>Físico</th><th>Reservado</th><th>Disponible</th><th></th><th></th></tr></thead>
+            <tbody>
+              {filas.map((f) => (
+                <tr key={f.producto_id} className="border-b border-[#2f6b4f]/10">
+                  <td className="py-2">{f.tipo}</td><td>{f.tamano}</td><td>{f.fisico}</td><td>{f.reservado}</td><td>{f.disponible}</td>
+                  <td>{f.stock_bajo && <Badge tono="rojo">Stock bajo</Badge>}</td>
+                  <td className="py-2"><Acciones f={f} /></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
+  );
 }

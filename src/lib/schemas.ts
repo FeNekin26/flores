@@ -36,3 +36,23 @@ export const clienteSchema = z.object({
   direccion: z.preprocess(vacioAUndefined, z.string().trim().optional()),
   observaciones: z.preprocess(vacioAUndefined, z.string().trim().optional()),
 });
+
+const entero = (msg: string) => z.coerce.number({ error: msg }).int('Debe ser un número entero');
+
+export const TIPOS_MOVIMIENTO = ['inicial', 'reposicion', 'merma', 'ajuste'] as const;
+
+export const movimientoSchema = z
+  .object({
+    producto_id: z.coerce.number({ error: 'Producto no válido' }).int('Producto no válido').positive('Producto no válido'),
+    tipo: z.enum(TIPOS_MOVIMIENTO, { error: 'Tipo de movimiento no válido' }),
+    cantidad: entero('Ingrese la cantidad'),
+    costo: z.preprocess(vacioAUndefined, monto.optional()),
+    motivo: z.preprocess((v) => (typeof v === 'string' ? v.trim() : v), z.string().optional()),
+    actualizar_costo: z.boolean().default(false),
+  })
+  .superRefine((d, ctx) => {
+    if (d.tipo === 'ajuste' ? d.cantidad === 0 : d.cantidad <= 0)
+      ctx.addIssue({ code: 'custom', path: ['cantidad'], message: d.tipo === 'ajuste' ? 'El ajuste no puede ser 0' : 'La cantidad debe ser mayor a cero' });
+    if ((d.tipo === 'merma' || d.tipo === 'ajuste') && !d.motivo)
+      ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'Debe indicar un motivo' });
+  });

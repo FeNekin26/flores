@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogoSchema, clienteSchema, productoSchema, usuarioSchema } from '@/lib/schemas';
+import { catalogoSchema, clienteSchema, movimientoSchema, productoSchema, usuarioSchema } from '@/lib/schemas';
 
 describe('productoSchema', () => {
   it('rechaza precio y costo negativos', () => {
@@ -47,5 +47,28 @@ describe('clienteSchema', () => {
     expect(clienteSchema.safeParse({ ...base, ciudad_id: '' }).success).toBe(false);
     expect(clienteSchema.safeParse({ ...base, telefono: '123' }).success).toBe(false);
     expect(clienteSchema.safeParse({ ...base, nombre: 'A' }).success).toBe(false);
+  });
+});
+
+describe('movimientoSchema', () => {
+  const base = { producto_id: '4', tipo: 'reposicion', cantidad: '20', costo: '', motivo: '', actualizar_costo: false };
+  it('acepta una reposición y convierte los números', () => {
+    const r = movimientoSchema.parse(base);
+    expect(r.producto_id).toBe(4);
+    expect(r.cantidad).toBe(20);
+    expect(r.costo).toBeUndefined();
+  });
+  it('rechaza reposición con cantidad 0 o negativa', () => {
+    expect(movimientoSchema.safeParse({ ...base, cantidad: '0' }).success).toBe(false);
+    expect(movimientoSchema.safeParse({ ...base, cantidad: '-3' }).success).toBe(false);
+  });
+  it('rechaza merma y ajuste sin motivo', () => {
+    expect(movimientoSchema.safeParse({ ...base, tipo: 'merma', motivo: '  ' }).success).toBe(false);
+    expect(movimientoSchema.safeParse({ ...base, tipo: 'ajuste', cantidad: '-2', motivo: '' }).success).toBe(false);
+    expect(movimientoSchema.safeParse({ ...base, tipo: 'ajuste', cantidad: '-2', motivo: 'Conteo' }).success).toBe(true);
+  });
+  it('el ajuste no puede ser 0 y la merma no puede ser negativa', () => {
+    expect(movimientoSchema.safeParse({ ...base, tipo: 'ajuste', cantidad: '0', motivo: 'x' }).success).toBe(false);
+    expect(movimientoSchema.safeParse({ ...base, tipo: 'merma', cantidad: '-1', motivo: 'x' }).success).toBe(false);
   });
 });

@@ -389,9 +389,11 @@ left join public.ciudades ci on ci.id = vp.ciudad_id
 left join public.perfiles rp on rp.id = vp.repartidor_id
 left join (select pedido_id, sum(monto) as pagado from public.pagos group by pedido_id) pg on pg.pedido_id = vp.id
 where public.rol_actual() in ('admin','vendedor')
-   or (public.rol_actual() = 'repartidor'
-       and (vp.repartidor_id = auth.uid()
-            or (vp.repartidor_id is null
+   or (public.rol_actual() = 'repartidor' and vp.estado <> 'cancelado'
+       and ((vp.repartidor_id = auth.uid()
+             and (vp.estado <> 'entregado'
+                  or vp.fecha_entrega_efectiva = (now() at time zone 'America/Santiago')::date))
+            or (vp.repartidor_id is null and vp.estado <> 'entregado'
                 and vp.fecha_entrega_programada <= (now() at time zone 'America/Santiago')::date)));
 
 -- ───────── privilegios y RLS ─────────

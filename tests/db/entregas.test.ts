@@ -278,4 +278,30 @@ describe('entregas', () => {
       expect((await ped(db, id)).repartidor_id).toBe(a);
     });
   });
+
+  it('repartidor no ve pedidos cerrados que no puede gestionar', async () => {
+    await withTx(async (db) => {
+      await db.query('reset role');
+      const a = await crearUsuario(db, 'repartidor', 'Rep A');
+      const b = await crearUsuario(db, 'repartidor', 'Rep B');
+      const x = await base(db, { repartidor_id: a });          // asignado a A, se entrega hoy
+      const y = await base(db, { repartidor_id: a });          // asignado a A, cancelado
+      const z = await base(db);                                // sin asignar, vencido, entregado
+      await entregar(db, randomUUID(), x.id, 'entregado');
+      await db.query('select cancelar_pedido($1,$2)', [y.id, 'no']);
+      await entregar(db, randomUUID(), z.id, 'entregado');
+      await db.query('reset role');
+      await db.query('update pedidos set fecha_entrega_programada = fecha_pedido, fecha_pedido = fecha_pedido - 1 where id=$1', [z.id]);
+      const ve = async (u: string, id: number) => {
+        await asUser(db, u);
+        const n = (await db.query('select 1 from v_entregas where pedido_id=$1', [id])).rowCount;
+        await db.query('reset role');
+        return n;
+      };
+      expect(await ve(a, x.id)).toBe(1);
+      expect(await ve(a, y.id)).toBe(0);
+      expect(await ve(b, z.id)).toBe(0);
+      expect(await ve(b, x.id)).toBe(0);
+    });
+  });
 });

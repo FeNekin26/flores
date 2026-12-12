@@ -62,13 +62,14 @@ create table public.productos (
 create function public.proteger_stock_fisico() returns trigger
 language plpgsql as $$
 begin
-  if new.stock_fisico is distinct from old.stock_fisico
-     and coalesce(current_setting('flores.mov_stock', true), '') <> 'on' then
+  if coalesce(current_setting('flores.mov_stock', true), '') <> 'on'
+     and ((tg_op = 'INSERT' and new.stock_fisico <> 0)
+          or (tg_op = 'UPDATE' and new.stock_fisico is distinct from old.stock_fisico)) then
     raise exception 'El stock solo cambia mediante movimientos' using errcode = 'P0001';
   end if;
   return new;
 end $$;
-create trigger productos_proteger_stock before update on public.productos
+create trigger productos_proteger_stock before insert or update on public.productos
   for each row execute function public.proteger_stock_fisico();
 
 create table public.configuracion (

@@ -128,6 +128,20 @@ describe('catálogos', () => {
     });
   });
 
+  it('insertar producto con stock inicial distinto de 0 se rechaza; con 0 funciona', async () => {
+    await withTx(async (db) => {
+      const a = await crearUsuario(db, 'admin');
+      await asUser(db, a);
+      const e = await expectError(
+        db,
+        `insert into productos (tipo_id, tamano_id, costo_adquisicion, precio_venta, stock_fisico)
+         select t.id, z.id, 1, 2, 500 from tipos_flor t, tamanos_flor z where t.nombre='Rosa' and z.nombre='Grande'`,
+      );
+      expect(e.message).toContain('El stock solo cambia mediante movimientos');
+      await crearProducto(db);
+    });
+  });
+
   it('stock_fisico cambia si flores.mov_stock = on', async () => {
     await withTx(async (db) => {
       const pid = await crearProducto(db);

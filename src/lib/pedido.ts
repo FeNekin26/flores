@@ -54,3 +54,37 @@ export const ESTADO_PAGO: Record<string, string> = {
 export const ESTADO_PEDIDO: Record<string, string> = {
   pendiente: 'Pendiente', preparado: 'Preparado', listo: 'Listo', entregado: 'Entregado', cancelado: 'Cancelado',
 };
+
+export const ESTADO_ENTREGA: Record<string, string> = {
+  pendiente: 'Pendiente', en_preparacion: 'En preparación', en_reparto: 'En reparto',
+  entregado: 'Entregado', no_entregado: 'No entregado', reprogramado: 'Reprogramado',
+};
+
+/** Agrupa por ciudad (orden alfabético español); conserva el orden interno de cada grupo. */
+export function agruparPorCiudad<T extends { ciudad: string }>(entregas: T[]): { ciudad: string; items: T[] }[] {
+  const grupos = new Map<string, T[]>();
+  for (const e of entregas) grupos.set(e.ciudad, [...(grupos.get(e.ciudad) ?? []), e]);
+  return [...grupos.entries()]
+    .sort(([a], [b]) => a.localeCompare(b, 'es'))
+    .map(([ciudad, items]) => ({ ciudad, items }));
+}
+
+const entregaBase = z.object({
+  evento_id: z.uuid({ error: 'Falta el identificador del evento' }),
+  pedido_id: z.coerce.number({ error: 'Pedido no válido' }).int('Pedido no válido').positive('Pedido no válido'),
+  estado: z.enum(['pendiente', 'en_preparacion', 'en_reparto', 'entregado', 'no_entregado', 'reprogramado'], { error: 'Estado no válido' }),
+  lineas: z.array(z.object({
+    linea_id: z.coerce.number().int().positive(),
+    cantidad: z.coerce.number({ error: 'La cantidad debe ser mayor a cero' }).int('La cantidad debe ser mayor a cero').min(1, 'La cantidad debe ser mayor a cero'),
+  })).default([]),
+  motivo: z.preprocess(vacio, z.string().trim().optional()),
+  nueva_fecha: z.preprocess(vacio, z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Fecha no válida').optional()),
+  repartidor_id: z.preprocess(vacio, z.uuid({ error: 'Repartidor no válido' }).optional()),
+});
+
+export const entregaSchema = entregaBase.superRefine((e, ctx) => {
+  if (e.estado === 'no_entregado' && !e.motivo) ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'Indique el motivo de la no entrega' });
+  if (e.estado === 'reprogramado' && (!e.nueva_fecha || e.nueva_fecha < hoySantiago() || Number.isNaN(Date.parse(e.nueva_fecha)))) {
+    ctx.addIssue({ code: 'custom', path: ['nueva_fecha'], message: 'Indique la nueva fecha de entrega' });
+  }
+});

@@ -81,4 +81,14 @@ describe('clientes', () => {
       expect(e.code).toBe('42501');
     });
   });
+
+  it('clientes_similares no es ejecutable por anon pero sí por authenticated', async () => {
+    await withTx(async (db) => {
+      const r = await db.query(
+        `select has_function_privilege('anon', 'public.clientes_similares(text,bigint)', 'execute') as anon,
+                has_function_privilege('authenticated', 'public.clientes_similares(text,bigint)', 'execute') as auth`,
+      );
+      expect(r.rows[0]).toEqual({ anon: false, auth: true });
+    });
+  });
 });

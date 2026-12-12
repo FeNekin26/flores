@@ -72,8 +72,8 @@ describe('entregas', () => {
   it('mismo evento_id desde dos conexiones simultáneas', async () => {
     const sfx = randomUUID().slice(0, 8);
     const setup = await pool.connect();
-    const ids: Record<string, any> = {};
-    // los triggers escriben historial al confirmar; se limpia lo posterior a este id
+    const ids: Record<string, string | number> = {};
+    // los triggers escriben historial al confirmar; se limpia lo posterior a este id (depende de que los tests DB corran en serie)
     const historialDesde = (await setup.query('select coalesce(max(id), 0) m from historial')).rows[0].m;
     try {
       // datos confirmados (fuera de transacción)
@@ -89,7 +89,7 @@ describe('entregas', () => {
       ids.cli = clienteId; ids.ciu = ciudadId;
       // pedido como vendedor
       await setup.query('begin');
-      await asUser(setup, ids.vend);
+      await asUser(setup, String(ids.vend));
       ids.ped = (await setup.query('select crear_pedido($1::jsonb) id', [JSON.stringify({
         solicitud_id: randomUUID(), cliente_id: clienteId, ciudad_id: ciudadId, direccion_entrega: 'X',
         fecha_entrega_programada: manana(), lineas: [{ producto_id: ids.prod, cantidad: 10 }],
@@ -102,7 +102,7 @@ describe('entregas', () => {
         const c = await pool.connect();
         try {
           await c.query('begin');
-          await asUser(c, ids.vend);
+          await asUser(c, String(ids.vend));
           await c.query('select registrar_entrega($1,$2,$3,$4::jsonb)', [
             ev, ids.ped, 'entregado', JSON.stringify([{ linea_id: ids.linea, cantidad: 6 }])]);
           await c.query('commit');

@@ -107,6 +107,9 @@ describe('finanzas', () => {
       expect(m).toEqual([{ cantidad: -118, costo_unitario: 500, semana_id: antes }]);
       expect((await db.query('select falta_stock, estado from v_pedidos where id=$1', [e.a])).rows[0])
         .toMatchObject({ falta_stock: true, estado: 'pendiente' });
+      await db.query('reset role');
+      await db.query(`update movimientos_stock set fecha = '2026-12-03 12:00-03' where tipo = 'cierre_semanal'`);
+      await asUser(db, e.admin);
       expect((await db.query(`select mermas from resumen_financiero('2026-12-01','2026-12-31')`)).rows[0].mermas)
         .toBe('60000'); // merma 2×500 + cierre 118×500
     });

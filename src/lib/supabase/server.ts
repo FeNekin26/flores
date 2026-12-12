@@ -2,6 +2,7 @@ import 'server-only';
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import type { Rol } from '@/lib/menu';
+import { mensajeError } from '@/lib/errores';
 
 export async function createClient() {
   const store = await cookies();
@@ -33,8 +34,12 @@ export async function getSesion(): Promise<Sesion | null> {
 export type Resultado<T> = { ok: true; data: T } | { ok: false; error: string };
 
 export async function rpc<T>(nombre: string, args: Record<string, unknown>): Promise<Resultado<T>> {
-  const supabase = await createClient();
-  const { data, error } = await supabase.rpc(nombre, args);
-  if (error) return { ok: false, error: error.message };
-  return { ok: true, data: data as T };
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc(nombre, args);
+    if (error) return { ok: false, error: mensajeError(error) };
+    return { ok: true, data: data as T };
+  } catch {
+    return { ok: false, error: 'Ocurrió un error, intente nuevamente' };
+  }
 }

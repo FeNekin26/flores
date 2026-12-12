@@ -73,6 +73,8 @@ describe('entregas', () => {
     const sfx = randomUUID().slice(0, 8);
     const setup = await pool.connect();
     const ids: Record<string, any> = {};
+    // los triggers escriben historial al confirmar; se limpia lo posterior a este id
+    const historialDesde = (await setup.query('select coalesce(max(id), 0) m from historial')).rows[0].m;
     try {
       // datos confirmados (fuera de transacción)
       ids.tipo = (await setup.query(`insert into tipos_flor (nombre) values ($1) returning id`, [`TConc ${sfx}`])).rows[0].id;
@@ -128,6 +130,7 @@ describe('entregas', () => {
       if (ids.cli) await q('delete from clientes where id=$1', [ids.cli]);
       if (ids.ciu) await q('delete from ciudades where id=$1', [ids.ciu]);
       for (const u of [ids.admin, ids.vend]) if (u) await q('delete from auth.users where id=$1', [u]);
+      await q('delete from historial where id > $1', [historialDesde]);
       setup.release();
     }
   });

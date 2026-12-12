@@ -25,7 +25,7 @@ describe('historial', () => {
       expect(r.rows[1].usuario_id).toBe(vendedor);
       // el admin sí puede leerlo
       await asUser(db, admin);
-      const a = await db.query(`select count(*)::int n from historial where tabla = 'clientes'`);
+      const a = await db.query(`select count(*)::int n from historial where tabla = 'clientes' and registro_id = $1`, [String(clienteId)]);
       expect(a.rows[0].n).toBe(2);
     });
   });

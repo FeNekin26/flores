@@ -1,3 +1,150 @@
-export default function Page() {
-  return <p>En construcción</p>;
+import Link from 'next/link';
+import { createClient, getSesion } from '@/lib/supabase/server';
+import { Button } from '@/components/ui/Button';
+import { Input } from '@/components/ui/Input';
+import { Card } from '@/components/ui/Card';
+import * as a from './actions';
+
+const TABS = [
+  ['tipos', 'Tipos de flor'], ['tamanos', 'Tamaños'], ['productos', 'Productos'],
+  ['ciudades', 'Ciudades'], ['usuarios', 'Usuarios'], ['empresa', 'Empresa y pagos'],
+] as const;
+
+const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const Activo = ({ v }: { v: boolean }) => (
+  <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="activo" defaultChecked={v} className="size-5" />Activo</label>
+);
+
+type Cat = { id: number; nombre: string; orden?: number; activo: boolean };
+
+async function Catalogo({ tabla, titulo }: { tabla: 'tipos_flor' | 'tamanos_flor' | 'ciudades'; titulo: string }) {
+  const supabase = await createClient();
+  const conOrden = tabla !== 'ciudades';
+  const { data } = await supabase.from(tabla).select('*').order(conOrden ? 'orden' : 'nombre');
+  return (
+    <div className="space-y-3">
+      <Card>
+        <form action={a.crearCatalogo.bind(null, tabla)} className="flex flex-wrap items-end gap-3">
+          <Input label={`Nuevo (${titulo})`} name="nombre" required />
+          {conOrden && <Input label="Orden" name="orden" type="number" defaultValue={0} />}
+          <Button>Agregar</Button>
+        </form>
+      </Card>
+      {(data as Cat[] | null)?.map((c) => (
+        <Card key={c.id} className="flex flex-wrap items-end gap-3">
+          <form action={a.actualizarCatalogo.bind(null, tabla, c.id)} className="flex flex-wrap items-end gap-3">
+            <Input label="Nombre" name="nombre" defaultValue={c.nombre} required />
+            {conOrden && <Input label="Orden" name="orden" type="number" defaultValue={c.orden} />}
+            <Activo v={c.activo} />
+            <Button>Guardar</Button>
+          </form>
+          <form action={a.eliminarCatalogo.bind(null, tabla, c.id)}>
+            <button className="min-h-11 px-2 text-sm text-red-700 underline">Eliminar</button>
+          </form>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+async function Productos() {
+  const supabase = await createClient();
+  const { data } = await supabase.from('v_productos').select('*').order('tipo').order('tamano');
+  return (
+    <div className="space-y-3">
+      <form action={a.crearCombinaciones}><Button>Crear todas las combinaciones faltantes</Button></form>
+      {data?.map((p) => (
+        <Card key={p.id}>
+          <form action={a.actualizarProducto.bind(null, p.id)} className="flex flex-wrap items-end gap-3">
+            <p className="w-full font-medium">{p.nombre} <span className="text-sm font-normal text-[#2f6b4f]">(stock físico {p.stock_fisico})</span></p>
+            <Input label="Costo" name="costo_adquisicion" type="number" min={0} defaultValue={p.costo_adquisicion} required />
+            <Input label="Precio" name="precio_venta" type="number" min={0} defaultValue={p.precio_venta} required />
+            <Input label="Umbral stock bajo" name="umbral_stock_bajo" type="number" min={0} defaultValue={p.umbral_stock_bajo} />
+            <Activo v={p.activo} />
+            <Button>Guardar</Button>
+          </form>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+async function Usuarios({ yo }: { yo: string }) {
+  const supabase = await createClient();
+  const { data } = await supabase.from('perfiles').select('*').order('nombre');
+  return (
+    <div className="space-y-3">
+      <Card>
+        <form action={a.crearUsuarioForm} className="grid gap-3 sm:grid-cols-2">
+          <Input label="Nombre" name="nombre" required />
+          <Input label="Correo" name="email" type="email" required />
+          <Input label="Contraseña (mín. 8)" name="password" type="password" minLength={8} required />
+          <Input label="Teléfono (opcional)" name="telefono" />
+          <label className="block text-sm font-medium">Rol
+            <select name="rol" className={sel} defaultValue="vendedor">
+              <option value="vendedor">Vendedor</option><option value="repartidor">Repartidor</option><option value="admin">Administrador</option>
+            </select>
+          </label>
+          <div className="flex items-end"><Button>Crear usuario</Button></div>
+        </form>
+      </Card>
+      {data?.map((u) => (
+        <Card key={u.id}>
+          <form action={a.actualizarUsuarioForm.bind(null, u.id)} className="flex flex-wrap items-end gap-3">
+            <p className="w-full font-medium">{u.nombre}{u.id === yo && ' (usted)'}</p>
+            <label className="block text-sm font-medium">Rol
+              <select name="rol" className={sel} defaultValue={u.rol}>
+                <option value="vendedor">Vendedor</option><option value="repartidor">Repartidor</option><option value="admin">Administrador</option>
+              </select>
+            </label>
+            <Input label="Teléfono" name="telefono" defaultValue={u.telefono ?? ''} />
+            <Activo v={u.activo} />
+            <Button>Guardar</Button>
+          </form>
+        </Card>
+      ))}
+    </div>
+  );
+}
+
+async function Empresa() {
+  const supabase = await createClient();
+  const { data: c } = await supabase.from('configuracion').select('*').eq('id', 1).single();
+  return (
+    <Card>
+      <form action={a.guardarEmpresa} className="grid gap-3 sm:grid-cols-2">
+        <Input label="Nombre de la empresa" name="nombre_empresa" defaultValue={c?.nombre_empresa ?? ''} />
+        <Input label="RUT" name="rut" defaultValue={c?.rut ?? ''} />
+        <Input label="Dirección" name="direccion" defaultValue={c?.direccion ?? ''} />
+        <Input label="Teléfono" name="telefono" defaultValue={c?.telefono ?? ''} />
+        <Input label="Días de alerta de entrega" name="dias_alerta_entrega" type="number" min={0} defaultValue={c?.dias_alerta_entrega ?? 1} />
+        <Input label="Métodos de pago (separados por coma)" name="metodos_pago" defaultValue={(c?.metodos_pago ?? []).join(', ')} />
+        <div><Button>Guardar</Button></div>
+      </form>
+    </Card>
+  );
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; error?: string }> }) {
+  const { tab: t, error } = await searchParams;
+  const tab = TABS.some(([k]) => k === t) ? t! : 'tipos';
+  const s = await getSesion();
+  return (
+    <div className="space-y-4">
+      <h1 className="text-xl font-semibold">Configuración</h1>
+      <nav className="flex flex-wrap gap-2">
+        {TABS.map(([k, label]) => (
+          <Link key={k} href={`/configuracion?tab=${k}`}
+            className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium ${k === tab ? 'bg-[#2f6b4f] text-white' : 'bg-[#e8f3ec] text-[#2f6b4f]'}`}>{label}</Link>
+        ))}
+      </nav>
+      {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {tab === 'tipos' && <Catalogo tabla="tipos_flor" titulo="tipo de flor" />}
+      {tab === 'tamanos' && <Catalogo tabla="tamanos_flor" titulo="tamaño" />}
+      {tab === 'productos' && <Productos />}
+      {tab === 'ciudades' && <Catalogo tabla="ciudades" titulo="ciudad" />}
+      {tab === 'usuarios' && <Usuarios yo={s?.userId ?? ''} />}
+      {tab === 'empresa' && <Empresa />}
+    </div>
+  );
 }

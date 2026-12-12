@@ -12,7 +12,7 @@ const FALLO = 'No se pudo guardar; revise antes de reintentar';
 const caja = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
 
 /** Botones grandes de acción + diálogo. El evento_id se genera al abrir y se reutiliza en los reintentos. */
-export function EntregaDialog({ pedidoId, lineas, enReparto, hoy }: { pedidoId: number; lineas: LineaEntrega[]; enReparto: boolean; hoy: string }) {
+export function EntregaDialog({ pedidoId, lineas, enReparto, hoy, repartidores, actual }: { pedidoId: number; lineas: LineaEntrega[]; enReparto: boolean; hoy: string; repartidores: { id: string; nombre: string }[] | null; actual: string | null }) {
   const router = useRouter();
   const ref = useRef<HTMLDialogElement>(null);
   const [pendiente, empezar] = useTransition();
@@ -36,7 +36,7 @@ export function EntregaDialog({ pedidoId, lineas, enReparto, hoy }: { pedidoId: 
     if (abiertas.some((l) => Number(f.get(`l${l.linea_id}`) ?? 0) > l.pendiente)) { setError('Se intenta entregar más de lo pendiente'); return; }
     empezar(async () => {
       try {
-        const r = await registrarEntrega({ evento_id: eventoId, pedido_id: pedidoId, estado: accion, lineas: cantidades, motivo: f.get('motivo'), nueva_fecha: f.get('nueva_fecha') });
+        const r = await registrarEntrega({ evento_id: eventoId, pedido_id: pedidoId, estado: accion, lineas: cantidades, motivo: f.get('motivo'), nueva_fecha: f.get('nueva_fecha'), repartidor_id: f.get('repartidor_id') });
         if (!r.ok) { setError(r.error); return; }
         ref.current?.close();
         setAbierto(null);
@@ -67,6 +67,14 @@ export function EntregaDialog({ pedidoId, lineas, enReparto, hoy }: { pedidoId: 
                   <Input key={l.linea_id} label={`${l.producto} (pendiente ${l.pendiente})`} name={`l${l.linea_id}`} type="number" inputMode="numeric" min={0} max={l.pendiente} defaultValue={l.pendiente} />
                 ))}
               </div>
+            )}
+            {repartidores && (abierto.accion === 'entregado' || abierto.accion === 'no_entregado') && (
+              <label className="block text-sm font-medium">{abierto.accion === 'entregado' ? 'Entregado por' : 'Repartidor'}
+                <select name="repartidor_id" defaultValue={actual ?? ''} className={caja}>
+                  <option value="">Sin indicar</option>
+                  {repartidores.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                </select>
+              </label>
             )}
             {abierto.accion === 'no_entregado' && <Input label="Motivo" name="motivo" required />}
             {abierto.accion === 'reprogramado' && <Input label="Nueva fecha" name="nueva_fecha" type="date" min={hoy} required />}

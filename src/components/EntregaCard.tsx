@@ -28,7 +28,7 @@ export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string;
         ))}
       </ul>
       <div className="flex flex-wrap items-center gap-1 text-sm">
-        <Badge tono={e.estado === 'entregado' ? 'verde' : 'azul'}>{e.estado === 'entregado' ? 'Entregado' : ESTADO_ENTREGA[e.estado_entrega]}</Badge>
+        {e.estado === 'cancelado' ? <Badge tono="gris">Cancelado</Badge> : <Badge tono={e.estado === 'entregado' ? 'verde' : 'azul'}>{e.estado === 'entregado' ? 'Entregado' : ESTADO_ENTREGA[e.estado_entrega]}</Badge>}
         <Badge tono={tonoPago(e.estado_pago)}>{ESTADO_PAGO[e.estado_pago]}{e.estado_pago === 'parcial' || e.estado_pago === 'pendiente' ? ` (saldo ${formatCLP(e.saldo)})` : ''}</Badge>
         <span>Programada {e.fecha_entrega_programada}</span>
         {e.repartidor && <span>· {e.repartidor}</span>}
@@ -36,7 +36,7 @@ export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string;
       {e.observaciones && <p className="text-sm text-[#1f2a24]/70">Obs.: {e.observaciones}</p>}
       {e.ultimo_motivo && <p className="text-sm text-amber-800">Último motivo: {e.ultimo_motivo}</p>}
       {abierta && repartidores && <AsignarRepartidor pedidoId={e.pedido_id} actual={e.repartidor_id} repartidores={repartidores} />}
-      {abierta && <EntregaDialog pedidoId={e.pedido_id} lineas={e.lineas} enReparto={e.estado_entrega === 'en_reparto'} hoy={hoy} />}
+      {abierta && <EntregaDialog pedidoId={e.pedido_id} lineas={e.lineas} repartidores={repartidores} actual={e.repartidor_id} enReparto={e.estado_entrega === 'en_reparto'} hoy={hoy} />}
     </li>
   );
 }

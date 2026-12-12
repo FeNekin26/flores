@@ -14,7 +14,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   const gestiona = sesion?.rol === 'admin' || sesion?.rol === 'vendedor';
 
   let q = supabase.from('v_entregas').select('*').order('fecha_entrega_programada').order('numero');
-  if (f.ver !== 'todas') q = q.lte('fecha_entrega_programada', hoy).neq('estado', 'entregado');
+  if (f.ver !== 'todas') q = q.lte('fecha_entrega_programada', hoy).neq('estado', 'entregado').neq('estado', 'cancelado');
   if (f.estado in ESTADO_ENTREGA) q = q.eq('estado_entrega', f.estado);
   if (f.repartidor === 'sin') q = q.is('repartidor_id', null);
   else if (uuid.test(f.repartidor)) q = q.eq('repartidor_id', f.repartidor);

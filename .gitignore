@@ -44,3 +44,7 @@ next-env.d.ts
 .pgtest/
 .env*.local
 .superpowers/
+
+# playwright
+/test-results/
+/playwright-report/

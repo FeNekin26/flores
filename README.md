@@ -1,36 +1,92 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Gestión de Flores
 
-## Getting Started
+Aplicación web para administrar un negocio de flores: clientes, pedidos con varias líneas, inventario (físico, reservado y disponible, con cierre semanal), entregas parciales, pagos, gastos, ventas y ganancias, y un panel de indicadores. Los usuarios tienen rol de administrador, vendedor o repartidor.
 
-First, run the development server:
+Esta guía explica, paso a paso, cómo publicarla con **Supabase** (base de datos y usuarios) y **Vercel** (el sitio web). Ambos tienen plan gratuito.
+
+## 1. Crear el proyecto en Supabase
+
+1. Cree una cuenta en <https://supabase.com> y pulse **New project**.
+2. Elija un nombre, una contraseña para la base de datos (guárdela) y la región más cercana.
+3. Espere a que termine de crearse.
+4. En **Authentication → Sign In / Providers** (o **Settings**) desactive **Allow new users to sign up**. Así nadie puede registrarse por su cuenta: solo el administrador crea usuarios.
+5. En **Project Settings → API** anote tres datos, que usará en el paso 4:
+   - **Project URL**
+   - **anon public key**
+   - **service_role key** (es secreta: no la comparta ni la publique)
+
+## 2. Aplicar las migraciones (crear las tablas)
+
+Las migraciones están en la carpeta `supabase/migrations` (de `0001` a `0010`) y **deben aplicarse en ese orden**. Elija una de estas dos formas.
+
+**Opción A, con la terminal** (en la carpeta del proyecto):
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx supabase login
+npx supabase link --project-ref <ID-DEL-PROYECTO>
+npx supabase db push
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+El ID del proyecto aparece en la URL de Supabase (`https://<ID>.supabase.co`). Le pedirá la contraseña de la base de datos del paso 1.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0010_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## 3. Crear el primer administrador
 
-## Learn More
+1. En Supabase, vaya a **Authentication → Users → Add user → Create new user**. Escriba el correo y una contraseña, y marque **Auto Confirm User**.
+2. Abra **SQL Editor** y ejecute esta consulta, cambiando el correo y el nombre:
 
-To learn more about Next.js, take a look at the following resources:
+```sql
+insert into public.perfiles (id, nombre, rol)
+select id, 'Nombre del administrador', 'admin'
+from auth.users
+where email = 'correo@ejemplo.cl';
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 4. Publicar en Vercel
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Suba este repositorio a GitHub (si aún no está).
+2. Cree una cuenta en <https://vercel.com>, pulse **Add New → Project** e importe el repositorio.
+3. Antes de desplegar, en **Environment Variables** agregue estas tres variables con los datos del paso 1:
 
-## Deploy on Vercel
+| Variable | Valor |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
+| `SUPABASE_SERVICE_ROLE_KEY` | service_role key (secreta, solo la usa el servidor) |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+4. Pulse **Deploy**. Al terminar, Vercel le entrega la dirección del sitio.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## 5. Primer uso
+
+1. Entre al sitio con el correo y la contraseña del administrador.
+2. En **Configuración** cargue, en este orden: tipos de flor, tamaños, ciudades y productos (use "Crear todas las combinaciones faltantes" y luego ponga costo y precio a cada uno), y los datos de la empresa y métodos de pago.
+3. En la pestaña **Usuarios** cree a los vendedores y repartidores.
+4. En **Inventario**, el administrador registra el **Stock inicial** de cada producto.
+
+## Aviso importante: plan gratuito de Supabase
+
+El plan gratuito **pausa el proyecto después de 7 días sin actividad**. Si el sitio deja de cargar datos, entre a Supabase y pulse **Restore project**. Para evitarlo, use la aplicación al menos una vez a la semana o contrate un plan de pago.
+
+## Desarrollo local (para quien programa)
+
+Requiere Node 22 y Docker.
+
+```bash
+npm install
+dockerd > /tmp/dockerd.log 2>&1 &   # solo si el servicio de Docker no está activo
+npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,storage-api,mailpit,postgres-meta
+```
+
+`supabase start` muestra las claves locales; póngalas en `.env.local` con las tres variables de arriba (la URL local es `http://127.0.0.1:54321`).
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run dev` | Servidor de desarrollo en <http://localhost:3000> |
+| `npm run build` | Compila para producción |
+| `npm run lint` | Revisa el código |
+| `npm run test:unit` | Pruebas unitarias |
+| `npm run test:db` | Pruebas de la base de datos (PostgreSQL local, ver `scripts/db-test-up.sh`) |
+| `npm run test:e2e` | Prueba de punta a punta con Playwright; necesita Supabase local en marcha y se omite si no responde |
+
+Si agrega una migración, aplíquela con `npx supabase migration up` (o `npx supabase db reset` para rehacer la base local).

@@ -43,3 +43,20 @@ export async function crearUsuario(
 export async function closePool() {
   await pool.end();
 }
+
+/** Ejecuta sql esperando un error (dentro de un SAVEPOINT para no abortar la tx). Devuelve el error de pg. */
+export async function expectError(
+  db: Db,
+  sql: string,
+  params: unknown[] = [],
+): Promise<{ code?: string; message: string }> {
+  await db.query('savepoint exp_err');
+  try {
+    await db.query(sql, params);
+  } catch (e) {
+    await db.query('rollback to savepoint exp_err');
+    return e as { code?: string; message: string };
+  }
+  await db.query('rollback to savepoint exp_err');
+  throw new Error(`Se esperaba un error pero la sentencia tuvo éxito: ${sql}`);
+}

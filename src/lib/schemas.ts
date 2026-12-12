@@ -24,3 +24,15 @@ export const usuarioSchema = z.object({
     return t ?? undefined;
   }),
 });
+
+export const clienteSchema = z.object({
+  nombre: z.string().trim().min(2, 'Ingrese el nombre del cliente'),
+  telefono: z.string().transform((v, ctx) => {
+    const t = normalizePhoneCL(v);
+    if (!t) ctx.addIssue({ code: 'custom', message: 'Teléfono inválido' });
+    return t ?? '';
+  }),
+  ciudad_id: z.coerce.number({ error: 'Seleccione una ciudad' }).int().positive('Seleccione una ciudad'),
+  direccion: z.preprocess(vacioAUndefined, z.string().trim().optional()),
+  observaciones: z.preprocess(vacioAUndefined, z.string().trim().optional()),
+});

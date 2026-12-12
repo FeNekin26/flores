@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { catalogoSchema, productoSchema, usuarioSchema } from '@/lib/schemas';
+import { catalogoSchema, clienteSchema, productoSchema, usuarioSchema } from '@/lib/schemas';
 
 describe('productoSchema', () => {
   it('rechaza precio y costo negativos', () => {
@@ -31,5 +31,21 @@ describe('catalogoSchema', () => {
   it('exige nombre', () => {
     expect(catalogoSchema.safeParse({ nombre: '  ' }).success).toBe(false);
     expect(catalogoSchema.parse({ nombre: ' Rosa ' }).nombre).toBe('Rosa');
+  });
+});
+
+describe('clienteSchema', () => {
+  const base = { nombre: ' Ana Soto ', telefono: '9 1234-5678', ciudad_id: '3', direccion: '', observaciones: '' };
+  it('normaliza teléfono, recorta nombre y vacíos quedan sin valor', () => {
+    const r = clienteSchema.parse(base);
+    expect(r.telefono).toBe('+56912345678');
+    expect(r.nombre).toBe('Ana Soto');
+    expect(r.ciudad_id).toBe(3);
+    expect(r.direccion).toBeUndefined();
+  });
+  it('exige ciudad, teléfono válido y nombre de 2+ letras', () => {
+    expect(clienteSchema.safeParse({ ...base, ciudad_id: '' }).success).toBe(false);
+    expect(clienteSchema.safeParse({ ...base, telefono: '123' }).success).toBe(false);
+    expect(clienteSchema.safeParse({ ...base, nombre: 'A' }).success).toBe(false);
   });
 });

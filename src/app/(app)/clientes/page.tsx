@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { formatCLP } from '@/lib/format';
+import { formatCLP, limpiarBusqueda } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
 import { Filtros } from './filtros';
 
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   const { q = '', ciudad = '', agrupar } = await searchParams;
   const supabase = await createClient();
   let query = supabase.from('v_clientes').select('id, nombre, telefono, ciudad, deuda, total_comprado').order('nombre');
-  const limpio = q.replace(/[%,()*\\]/g, ' ').trim();
+  const limpio = limpiarBusqueda(q);
   if (limpio) {
     const digitos = limpio.replace(/\D/g, '');
     query = query.or(`nombre.ilike.%${limpio}%${digitos ? `,telefono.ilike.%${digitos}%` : ''}`);

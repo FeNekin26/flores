@@ -15,3 +15,8 @@ export function normalizePhoneCL(raw: string): string | null {
 export function hoySantiago(): string {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Santiago' }).format(new Date());
 }
+
+/** Quita los caracteres que rompen los filtros `.or()`/`ilike` de PostgREST. */
+export function limpiarBusqueda(q: string): string {
+  return q.replace(/[%,()*\\]/g, ' ').trim();
+}

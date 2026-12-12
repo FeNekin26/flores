@@ -9,10 +9,11 @@ import { crearCliente, actualizarCliente, type ResultadoCliente } from '@/app/(a
 type Cliente = { id: number; nombre: string; telefono: string; ciudad_id: number; direccion: string | null; observaciones: string | null };
 
 /** Crea (sin `cliente`) o edita un cliente. `onSaved(id)` reemplaza la redirección por defecto (p. ej. en Pedidos). */
-export function ClienteForm({ ciudades, cliente, onSaved }: {
+export function ClienteForm({ ciudades, cliente, onSaved, telefonoInicial }: {
   ciudades: { id: number; nombre: string }[];
   cliente?: Cliente;
   onSaved?: (id: number) => void;
+  telefonoInicial?: string;
 }) {
   const router = useRouter();
   const [pendiente, empezar] = useTransition();
@@ -33,7 +34,7 @@ export function ClienteForm({ ciudades, cliente, onSaved }: {
   return (
     <form onSubmit={(e) => { e.preventDefault(); enviar(new FormData(e.currentTarget)); }} className="space-y-3">
       <Input label="Nombre" name="nombre" defaultValue={cliente?.nombre} required />
-      <Input label="Teléfono" name="telefono" type="tel" inputMode="tel" placeholder="9 1234 5678" defaultValue={cliente?.telefono} required />
+      <Input label="Teléfono" name="telefono" type="tel" inputMode="tel" placeholder="9 1234 5678" defaultValue={cliente?.telefono ?? telefonoInicial} required />
       <label className="block text-sm font-medium">
         Ciudad
         <select name="ciudad_id" defaultValue={cliente?.ciudad_id ?? ''} required

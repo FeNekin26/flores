@@ -22,7 +22,7 @@ Una empresa chilena que vende y reparte flores necesita una sola aplicación web
 **No-objetivos (por ahora)**
 - Tienda online para clientes finales, pagos en línea o integración con medios de pago.
 - Optimización automática de rutas o mapas. Las entregas se agrupan por ciudad, sin calcular la ruta.
-- Notificaciones por correo, SMS o WhatsApp. Las alertas se ven dentro de la aplicación.
+- Notificaciones automáticas por correo, SMS o WhatsApp, y mensajes a clientes. WhatsApp se usa solo para el equipo, mediante botones que abren el mensaje ya escrito (§8.9).
 - Facturación electrónica con el SII. El comprobante en PDF no es una boleta tributaria.
 
 **Anti-objetivos (sería un fracaso aunque "funcione")**
@@ -62,7 +62,7 @@ El dueño eligió **A**.
 
 Tablas principales (nombres orientativos):
 
-- **perfiles**: `id` (= usuario de Auth), `nombre`, `rol` (`admin` | `vendedor` | `repartidor`), `activo`.
+- **perfiles**: `id` (= usuario de Auth), `nombre`, `rol` (`admin` | `vendedor` | `repartidor`), `telefono` (WhatsApp, opcional), `activo`.
 - **ciudades**: `nombre` único sin distinguir mayúsculas ni tildes, `activo`. Se usa una lista para que "Santiago" y "santiago" no queden separadas al agrupar y filtrar. Se agregan desde Configuración o al vuelo desde el formulario de cliente. [decisión técnica]
 - **tipos_flor** y **tamanos_flor**: `nombre` único, `orden`, `activo`. Se precargan Rosa, Astromelia y Girasol, y Pequeña, Mediana, Grande y Extra grande. Es configuración, no son datos ficticios.
 - **productos**: una fila por combinación tipo + tamaño (única), con `costo_adquisicion`, `precio_venta`, `umbral_stock_bajo`, `stock_fisico` y `activo`. Se crean desde Configuración o Inventario.
@@ -154,7 +154,7 @@ Menú lateral con: Panel, Pedidos, Clientes, Entregas, Inventario, Ventas y gana
 
 ### 8.6 Configuración (solo administrador)
 - Tipos y tamaños de flor, productos (costo, precio y umbral), ciudades, métodos de pago y datos de la empresa para el PDF.
-- **Usuarios**: crear, desactivar y cambiar rol. Se hace en el servidor con la clave de servicio de Supabase, que nunca llega al navegador.
+- **Usuarios**: crear, desactivar, cambiar rol y registrar su teléfono de WhatsApp. Se hace en el servidor con la clave de servicio de Supabase, que nunca llega al navegador.
 - **Respaldos**:
   - Botón "Descargar respaldo completo" (JSON + Excel).
   - Respaldo automático diario con Vercel Cron, guardado en Supabase Storage, conservando los últimos 30.
@@ -172,6 +172,15 @@ Campana en la barra superior con:
 - Pedidos entregados con saldo pendiente.
 - Productos bajo el umbral.
 - Pedidos con "Falta stock".
+
+### 8.9 Botones de WhatsApp para el equipo (pedido por el dueño)
+Cada botón abre WhatsApp (app o web) con el mensaje ya redactado, y la persona solo pulsa enviar. Usa enlaces `https://wa.me/<número>?text=...`, gratis, desde el número propio de quien envía. No hay envío automático ni costos. Si el destinatario no tiene teléfono registrado, se abre WhatsApp para que elija el contacto o grupo.
+- **Entregas, en cada pedido:** "Enviar al repartidor". Va al repartidor asignado e incluye número de pedido, cliente, teléfono, dirección, ciudad, productos y cantidades, total, **saldo a cobrar**, fecha programada y observaciones.
+- **Entregas, en cada grupo por ciudad:** "Enviar ruta". Manda a un repartidor elegido la lista de entregas pendientes de esa ciudad y fecha, con los mismos datos resumidos.
+- **Inventario y notificaciones:** "Enviar lista de reposición". Incluye los productos con stock bajo o con "Falta stock" y la cantidad que falta para cubrir los pedidos. Va a un miembro del equipo elegido.
+- **Panel:** "Compartir resumen del día". Incluye los pedidos del día, las entregas pendientes y los pagos por cobrar (sin ganancias), y va a un miembro o grupo elegido.
+- Los textos de los mensajes son fijos en la Fase 2. Se pueden hacer editables más adelante.
+- El repartidor ve el botón para avisar al vendedor ("Avisar problema en entrega"), con el pedido y el motivo ya escritos.
 
 ## 9. Roles y permisos (aplicados con Row Level Security en la base de datos)
 
@@ -216,6 +225,7 @@ Campana en la barra superior con:
 - Comprobantes PDF.
 - Respaldos (manual, automático y restauración).
 - Notificaciones.
+- Botones de WhatsApp para el equipo.
 - Visor del historial de cambios.
 
 ## 12. Lo que queda a criterio del constructor

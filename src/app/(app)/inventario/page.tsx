@@ -15,6 +15,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
   const { data, error } = await supabase.from('v_stock').select('producto_id, tipo, tamano, nombre, fisico, reservado, disponible, stock_bajo, costo').order('tipo').order('tamano');
   if (error) return <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudo cargar el inventario. Intente nuevamente.</p>;
   const todas = (data ?? []) as Fila[];
+  // cerrar_semana da de baja todo producto con stock físico, activo o no
+  const { data: conStock } = await supabase.from('v_productos').select('id, nombre, stock_fisico, costo_adquisicion, activo').gt('stock_fisico', 0).order('nombre');
+  const sobrantes = (conStock ?? []).map((p) => ({ id: p.id, nombre: p.activo ? p.nombre : `${p.nombre} (inactivo)`, fisico: p.stock_fisico, costo: p.costo_adquisicion }));
   const tipos = [...new Set(todas.map((f) => f.tipo))];
   const tamanos = [...new Set(todas.map((f) => f.tamano))];
   const filas = todas.filter((f) => (!sp.tipo || f.tipo === sp.tipo) && (!sp.tamano || f.tamano === sp.tamano));
@@ -36,7 +39,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         <h1 className="text-2xl font-semibold">Inventario</h1>
         <div className="flex gap-2">
           <Link href="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-lg border border-[#2f6b4f]/40 px-4 font-medium text-[#2f6b4f]">Movimientos</Link>
-          {esAdmin && <CierreSemanaDialog sobrantes={todas.filter((f) => f.fisico > 0).map((f) => ({ id: f.producto_id, nombre: f.nombre, fisico: f.fisico, costo: f.costo }))} />}
+          {esAdmin && <CierreSemanaDialog sobrantes={sobrantes} />}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

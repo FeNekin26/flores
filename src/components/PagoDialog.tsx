@@ -26,7 +26,7 @@ export function PagoDialog({ pedidoId, monto, metodos, devolucion = false }: { p
     <>
       <Button type="button" onClick={() => { setError(''); ref.current?.showModal(); }}>{titulo}</Button>
       <dialog ref={ref} className="m-auto w-[min(92vw,24rem)] rounded-xl p-4 backdrop:bg-black/40">
-        <form onSubmit={(e) => { e.preventDefault(); enviar(new FormData(e.currentTarget)); }} className="space-y-3">
+        <form onSubmit={(e) => { e.preventDefault(); enviar(new FormData(e.currentTarget)); }} key={monto} className="space-y-3">
           <h2 className="text-lg font-semibold">{titulo}</h2>
           <Input label="Monto" name="monto" type="number" inputMode="numeric" min={1} defaultValue={monto} required />
           <label className="block text-sm font-medium">Método

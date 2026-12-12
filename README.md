@@ -89,4 +89,12 @@ npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,sto
 | `npm run test:db` | Pruebas de la base de datos (PostgreSQL local, ver `scripts/db-test-up.sh`) |
 | `npm run test:e2e` | Prueba de punta a punta con Playwright; necesita Supabase local en marcha y se omite si no responde |
 
+Para el e2e (y para entrar a mano) cree un administrador local con contraseña `clave1234`: `admin@test.cl`. Con la clave de servicio de `.env.local`:
+
+```bash
+curl -s -X POST http://127.0.0.1:54321/auth/v1/admin/users -H "apikey: $SUPABASE_SERVICE_ROLE_KEY" -H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H 'Content-Type: application/json' \
+  -d '{"email":"admin@test.cl","password":"clave1234","email_confirm":true}'
+docker exec supabase_db_flores psql -U postgres -c "insert into perfiles (id, nombre, rol) select id, 'Ana Admin', 'admin' from auth.users where email = 'admin@test.cl'"
+```
+
 Si agrega una migración, aplíquela con `npx supabase migration up` (o `npx supabase db reset` para rehacer la base local).

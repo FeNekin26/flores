@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { formatCLP } from '@/lib/format';
-import { ESTADO_PAGO, ESTADO_PEDIDO } from '@/lib/pedido';
+import { ESTADO_ENTREGA, ESTADO_PAGO, ESTADO_PEDIDO } from '@/lib/pedido';
 import { Card } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { PagoDialog } from '@/components/PagoDialog';
@@ -14,9 +14,7 @@ type Evento = { id: string; estado: string; fecha: string; motivo: string | null
   lineas_evento_entrega: { cantidad: number; lineas_pedido: { productos: { tipos_flor: { nombre: string }; tamanos_flor: { nombre: string } } } }[] };
 
 const nombreProd = (p: Linea['productos']) => `${p.tipos_flor.nombre} ${p.tamanos_flor.nombre}`;
-const ENTREGA: Record<string, string> = {
-  pendiente: 'Pendiente', en_preparacion: 'En preparación', en_reparto: 'En reparto', entregado: 'Entregado', no_entregado: 'No entregado', reprogramado: 'Reprogramado',
-};
+const TIPO_PAGO: Record<string, string> = { anticipo: 'Anticipo', parcial: 'Parcial', total: 'Total', devolucion: 'Devolución' };
 
 export default async function Page({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -77,7 +75,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         {(pagos ?? []).length === 0 ? <p className="text-sm">Sin pagos registrados.</p> : (
           <ul className="text-sm">
             {pagos!.map((g) => (
-              <li key={g.id} className="flex justify-between py-1"><span>{g.fecha} · {g.metodo} · {g.tipo}</span><b>{formatCLP(g.monto)}</b></li>
+              <li key={g.id} className="flex justify-between py-1"><span>{g.fecha} · {g.metodo} · {TIPO_PAGO[g.tipo] ?? g.tipo}</span><b>{formatCLP(g.monto)}</b></li>
             ))}
           </ul>
         )}
@@ -95,7 +93,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           <ul className="space-y-2 text-sm">
             {((eventos ?? []) as unknown as Evento[]).map((e) => (
               <li key={e.id}>
-                <b>{ENTREGA[e.estado]}</b> · {e.fecha}{e.nueva_fecha ? ` → ${e.nueva_fecha}` : ''}{e.motivo ? ` · ${e.motivo}` : ''}
+                <b>{ESTADO_ENTREGA[e.estado]}</b> · {e.fecha}{e.nueva_fecha ? ` → ${e.nueva_fecha}` : ''}{e.motivo ? ` · ${e.motivo}` : ''}
                 {e.lineas_evento_entrega.map((x, i) => <span key={i} className="block pl-3">{x.cantidad} × {nombreProd(x.lineas_pedido.productos)}</span>)}
               </li>
             ))}

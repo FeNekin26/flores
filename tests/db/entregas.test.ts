@@ -307,4 +307,17 @@ describe('entregas', () => {
       expect(await ve(b, x.id)).toBe(0);
     });
   });
+
+  it('editar todas las líneas a lo ya entregado cierra el pedido', async () => {
+    await withTx(async (db) => {
+      const { id, rosa, lRosa, lGira } = await base(db);
+      await entregar(db, randomUUID(), id, 'entregado', [{ linea_id: lRosa, cantidad: 6 }, { linea_id: lGira, cantidad: 4 }]);
+      expect((await ped(db, id)).estado).toBe('pendiente');
+      await db.query('select actualizar_pedido($1, $2::jsonb)', [id, JSON.stringify({ lineas: [{ id: lRosa, cantidad: 6 }, { id: lGira, cantidad: 4 }] })]);
+      const p = await ped(db, id);
+      expect(p).toMatchObject({ estado: 'entregado', estado_entrega: 'entregado' });
+      expect(p.f).toBeTruthy();
+      expect(await stock(db, rosa)).toMatchObject({ fisico: 94, reservado: 0 });
+    });
+  });
 });

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { normalizePhoneCL } from '@/lib/format';
+import { fechaValida } from '@/lib/periodos';
 
 const vacioAUndefined = (v: unknown) => (v === '' || v === null ? undefined : v);
 const monto = z.coerce.number({ error: 'Ingrese un número' }).int('Debe ser un número entero').min(0, 'No puede ser negativo');
@@ -55,4 +56,16 @@ export const movimientoSchema = z
       ctx.addIssue({ code: 'custom', path: ['cantidad'], message: d.tipo === 'ajuste' ? 'El ajuste no puede ser 0' : 'La cantidad debe ser mayor a cero' });
     if ((d.tipo === 'merma' || d.tipo === 'ajuste') && !d.motivo)
       ctx.addIssue({ code: 'custom', path: ['motivo'], message: 'Debe indicar un motivo' });
+  });
+
+export const CATEGORIAS_GASTO = ['Transporte', 'Combustible', 'Embalaje', 'Personal', 'Otros'] as const;
+
+export const gastoSchema = (metodos: string[]) =>
+  z.object({
+    descripcion: z.string().trim().min(1, 'Ingrese una descripción'),
+    categoria: z.enum(CATEGORIAS_GASTO, { error: 'Seleccione una categoría' }),
+    monto: z.coerce.number({ error: 'Ingrese el monto' }).int('Debe ser un número entero').positive('El monto debe ser mayor a cero'),
+    fecha: z.string().refine((s) => fechaValida(s), 'Ingrese una fecha válida'),
+    metodo_pago: z.string().refine((m) => metodos.includes(m), 'Seleccione un método de pago'),
+    observaciones: z.preprocess((v) => (typeof v === 'string' && v.trim() === '' ? undefined : v), z.string().trim().optional()),
   });

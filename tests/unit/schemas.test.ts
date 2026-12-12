@@ -72,3 +72,14 @@ describe('movimientoSchema', () => {
     expect(movimientoSchema.safeParse({ ...base, tipo: 'merma', cantidad: '-1', motivo: 'x' }).success).toBe(false);
   });
 });
+
+import { gastoSchema } from '@/lib/schemas';
+describe('gastoSchema', () => {
+  const ok = { descripcion: ' Bencina ', categoria: 'Combustible', monto: '5000', fecha: '2026-12-12', metodo_pago: 'Efectivo', observaciones: '' };
+  const s = gastoSchema(['Efectivo']);
+  it('acepta y normaliza', () => expect(s.parse(ok)).toMatchObject({ descripcion: 'Bencina', monto: 5000, observaciones: undefined }));
+  it('rechaza datos inválidos', () => {
+    for (const mal of [{ descripcion: ' ' }, { categoria: 'Compra de flores' }, { monto: '0' }, { monto: '1.5' }, { fecha: '2026-02-30' }, { metodo_pago: 'Cripto' }])
+      expect(s.safeParse({ ...ok, ...mal }).success).toBe(false);
+  });
+});

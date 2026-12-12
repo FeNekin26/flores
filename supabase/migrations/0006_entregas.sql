@@ -332,6 +332,37 @@ left join (
 where public.rol_actual() in ('admin','vendedor')
   and (p.activo or coalesce(r.reservado, 0) > 0);
 
+-- Lógica de saldo / estado de pago compartida por v_pedidos y v_entregas.
+create function public.calc_saldo(p_estado text, p_total int, p_pagado int) returns int
+language sql immutable
+as $$ select case when p_estado = 'cancelado' then -p_pagado else p_total - p_pagado end $$;
+
+create function public.calc_estado_pago(p_estado text, p_total int, p_pagado int) returns text
+language sql immutable
+as $$
+  select case when p_estado = 'cancelado' then (case when p_pagado > 0 then 'a_favor' else 'anulado' end)
+              when p_pagado = 0 then 'pendiente'
+              when p_pagado > p_total then 'a_favor'
+              when p_pagado < p_total then 'parcial'
+              else 'pagado' end
+$$;
+grant execute on function public.calc_saldo(text, int, int), public.calc_estado_pago(text, int, int) to authenticated;
+
+create or replace view public.v_pedidos with (security_invoker = true) as
+select pe.*, c.nombre as cliente_nombre, ci.nombre as ciudad_nombre,
+       exists (
+         select 1 from public.lineas_pedido l join public.v_stock s on s.producto_id = l.producto_id
+         where pe.estado not in ('entregado','cancelado')
+           and l.pedido_id = pe.id and l.cantidad > l.cantidad_entregada and s.disponible < 0
+       ) as falta_stock,
+       coalesce(pg.pagado, 0)::int as pagado,
+       public.calc_saldo(pe.estado, pe.total, coalesce(pg.pagado, 0)::int) as saldo,
+       public.calc_estado_pago(pe.estado, pe.total, coalesce(pg.pagado, 0)::int) as estado_pago
+from public.pedidos pe
+join public.clientes c on c.id = pe.cliente_id
+left join public.ciudades ci on ci.id = pe.ciudad_id
+left join (select pedido_id, sum(monto) as pagado from public.pagos group by pedido_id) pg on pg.pedido_id = pe.id;
+
 -- ───────── v_entregas ─────────
 -- Owner rights (security_invoker = false): el repartidor no lee pedidos; el filtro por rol va aquí.
 create view public.v_entregas with (security_invoker = false) as
@@ -346,13 +377,8 @@ select vp.id as pedido_id, vp.numero, c.nombre as cliente_nombre, c.telefono as 
           join public.tamanos_flor z on z.id = pr.tamano_id
          where l.pedido_id = vp.id) as lineas,
        vp.total,
-       -- misma lógica que v_pedidos (no se puede reutilizar: v_pedidos es security_invoker y el repartidor no tiene acceso)
-       case when vp.estado = 'cancelado' then (case when coalesce(pg.pagado, 0) > 0 then 'a_favor' else 'anulado' end)
-            when coalesce(pg.pagado, 0) = 0 then 'pendiente'
-            when pg.pagado < vp.total then 'parcial'
-            else 'pagado' end as estado_pago,
-       case when vp.estado = 'cancelado' then -coalesce(pg.pagado, 0)
-            else vp.total - coalesce(pg.pagado, 0) end::int as saldo,
+       public.calc_estado_pago(vp.estado, vp.total, coalesce(pg.pagado, 0)::int) as estado_pago,
+       public.calc_saldo(vp.estado, vp.total, coalesce(pg.pagado, 0)::int) as saldo,
        vp.fecha_entrega_programada, vp.observaciones,
        vp.estado, vp.estado_entrega, rp.nombre as repartidor, vp.repartidor_id,
        (select e.motivo from public.eventos_entrega e

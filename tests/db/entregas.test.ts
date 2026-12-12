@@ -201,6 +201,19 @@ describe('entregas', () => {
     });
   });
 
+  it('cancelar tras entrega parcial con pago mayor al entregado muestra a_favor', async () => {
+    await withTx(async (db) => {
+      const { id, lRosa } = await base(db);
+      await db.query(`select registrar_pago($1,10000,'Efectivo','anticipo')`, [id]);
+      await entregar(db, randomUUID(), id, 'entregado', [{ linea_id: lRosa, cantidad: 6 }]);
+      await db.query('select cancelar_pedido($1,$2)', [id, 'desistió']);
+      const vp = (await db.query('select estado_pago, saldo from v_pedidos where id=$1', [id])).rows[0];
+      const ve = (await db.query('select estado_pago, saldo from v_entregas where pedido_id=$1', [id])).rows[0];
+      expect(vp).toEqual({ estado_pago: 'a_favor', saldo: -4000 });
+      expect(ve).toEqual(vp);
+    });
+  });
+
   it('editar por debajo de lo entregado rechazado', async () => {
     await withTx(async (db) => {
       const { id, lRosa } = await base(db);

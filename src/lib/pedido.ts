@@ -44,7 +44,8 @@ export const pedidoSchema = base
   .transform((p) => ({ ...p, pago_inicial: p.pago_inicial && p.pago_inicial.monto > 0 ? p.pago_inicial : undefined }));
 
 /** Edición: puede conservar su fecha original; los pagos se registran aparte. */
-export const pedidoEdicionSchema = base.omit({ pago_inicial: true });
+export const pedidoEdicionSchema = base.omit({ pago_inicial: true })
+  .extend({ observaciones: z.preprocess((v) => v ?? '', z.string().trim()) }); // siempre se envía, para poder borrarlas
 
 export const ESTADO_PAGO: Record<string, string> = {
   pendiente: 'Pendiente', parcial: 'Parcial', pagado: 'Pagado', a_favor: 'Saldo a favor', anulado: '—',

@@ -12,6 +12,9 @@ async function autorizado() {
   const s = await getSesion();
   return s?.rol === 'admin' || s?.rol === 'vendedor';
 }
+const idSchema = z.coerce.number({ error: 'Pedido no válido' }).int('Pedido no válido').positive('Pedido no válido');
+const estadoSchema = z.enum(['pendiente', 'preparado', 'listo'], { error: 'Estado no válido' });
+const motivoSchema = z.string({ error: 'Ingrese el motivo' }).trim().min(1, 'Ingrese el motivo de la cancelación');
 const NO_AUTORIZADO = { ok: false, error: 'No autorizado' } as const;
 
 export async function buscarClientePorTelefono(telefono: string): Promise<Resultado<{ cliente: ClienteEncontrado | null }>> {
@@ -37,8 +40,11 @@ export async function crearPedido(datos: unknown, solicitudId: string): Promise<
   return { ok: true, id: r.data };
 }
 
-export async function editarPedido(id: number, datos: unknown): Promise<Resultado> {
+export async function editarPedido(idIn: number, datos: unknown): Promise<Resultado> {
   if (!(await autorizado())) return NO_AUTORIZADO;
+  const pid = idSchema.safeParse(idIn);
+  if (!pid.success) return { ok: false, error: pid.error.issues[0].message };
+  const id = pid.data;
   const p = pedidoEdicionSchema.safeParse(datos);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
   const r = await rpc('actualizar_pedido', { p_pedido_id: id, p: p.data });
@@ -48,9 +54,14 @@ export async function editarPedido(id: number, datos: unknown): Promise<Resultad
   return { ok: true };
 }
 
-export async function cambiarEstado(id: number, estado: string): Promise<Resultado> {
+export async function cambiarEstado(idIn: number, estadoIn: string): Promise<Resultado> {
   if (!(await autorizado())) return NO_AUTORIZADO;
-  const r = await rpc('cambiar_estado_pedido', { p_pedido_id: id, p_estado: estado });
+  const pid = idSchema.safeParse(idIn);
+  if (!pid.success) return { ok: false, error: pid.error.issues[0].message };
+  const estado = estadoSchema.safeParse(estadoIn);
+  if (!estado.success) return { ok: false, error: estado.error.issues[0].message };
+  const id = pid.data;
+  const r = await rpc('cambiar_estado_pedido', { p_pedido_id: id, p_estado: estado.data });
   if (!r.ok) return r;
   revalidatePath('/pedidos');
   revalidatePath(`/pedidos/${id}`);
@@ -58,9 +69,14 @@ export async function cambiarEstado(id: number, estado: string): Promise<Resulta
 }
 
 /** Devuelve el saldo a favor del cliente (lo pagado que corresponde devolver). */
-export async function cancelarPedido(id: number, motivo: string): Promise<Resultado<{ saldoAFavor: number }>> {
+export async function cancelarPedido(idIn: number, motivoIn: string): Promise<Resultado<{ saldoAFavor: number }>> {
   if (!(await autorizado())) return NO_AUTORIZADO;
-  const r = await rpc<number>('cancelar_pedido', { p_pedido_id: id, p_motivo: motivo });
+  const pid = idSchema.safeParse(idIn);
+  if (!pid.success) return { ok: false, error: pid.error.issues[0].message };
+  const motivo = motivoSchema.safeParse(motivoIn);
+  if (!motivo.success) return { ok: false, error: motivo.error.issues[0].message };
+  const id = pid.data;
+  const r = await rpc<number>('cancelar_pedido', { p_pedido_id: id, p_motivo: motivo.data });
   if (!r.ok) return r;
   revalidatePath('/pedidos');
   revalidatePath(`/pedidos/${id}`);
@@ -73,8 +89,11 @@ const pagoSchema = z.object({
   tipo: z.enum(['anticipo', 'parcial', 'total', 'devolucion']),
 });
 
-export async function registrarPago(id: number, datos: unknown): Promise<Resultado> {
+export async function registrarPago(idIn: number, datos: unknown): Promise<Resultado> {
   if (!(await autorizado())) return NO_AUTORIZADO;
+  const pid = idSchema.safeParse(idIn);
+  if (!pid.success) return { ok: false, error: pid.error.issues[0].message };
+  const id = pid.data;
   const p = pagoSchema.safeParse(datos);
   if (!p.success) return { ok: false, error: p.error.issues[0].message };
   const r = await rpc('registrar_pago', { p_pedido_id: id, p_monto: p.data.monto, p_metodo: p.data.metodo, p_tipo: p.data.tipo });

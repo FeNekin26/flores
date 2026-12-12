@@ -82,8 +82,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </ul>
         )}
         <div className="flex flex-wrap gap-2">
-          {abierto && p.saldo > 0 && <PagoDialog pedidoId={pid} monto={p.saldo} metodos={metodos} />}
-          {p.estado_pago === 'a_favor' && <PagoDialog pedidoId={pid} monto={-p.saldo} metodos={metodos} devolucion />}
+          {p.estado !== 'cancelado' && p.saldo > 0 && <PagoDialog pedidoId={pid} monto={p.saldo} metodos={metodos} />}
+          {p.saldo < 0 && <PagoDialog pedidoId={pid} monto={-p.saldo} metodos={metodos} devolucion />}
         </div>
       </Card>
 

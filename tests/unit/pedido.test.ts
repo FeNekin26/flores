@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { calcularTotal, pedidoSchema } from '@/lib/pedido';
+import { calcularTotal, pedidoEdicionSchema, pedidoSchema } from '@/lib/pedido';
 
 const base = {
   cliente_id: 1, direccion_entrega: 'Calle 1', fecha_entrega_programada: '2999-01-01',
@@ -31,5 +31,17 @@ describe('pedidoSchema', () => {
       const r = pedidoSchema.safeParse({ ...base, pago_inicial: { monto } });
       expect(r.success && r.data.pago_inicial).toBeFalsy();
     }
+  });
+});
+
+describe('pedidoEdicionSchema', () => {
+  it('siempre incluye observaciones para poder borrarlas', () => {
+    for (const o of ['', undefined, null]) {
+      const r = pedidoEdicionSchema.parse({ ...base, observaciones: o });
+      expect(r.observaciones).toBe('');
+    }
+  });
+  it('acepta conservar una fecha pasada', () => {
+    expect(pedidoEdicionSchema.safeParse({ ...base, fecha_entrega_programada: '2000-01-01' }).success).toBe(true);
   });
 });

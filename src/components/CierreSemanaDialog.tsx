@@ -19,8 +19,13 @@ export function CierreSemanaDialog({ sobrantes }: { sobrantes: Sobrante[] }) {
 
   function enviar() {
     empezar(async () => {
-      const r = await cerrarSemana({ conservar, confirmacion: texto });
-      if (!r.ok) { setError(r.error); return; }
+      try {
+        const r = await cerrarSemana({ conservar, confirmacion: texto });
+        if (!r.ok) { setError(r.error); return; }
+      } catch {
+        setError('No se pudo cerrar la semana; revise el historial antes de reintentar');
+        return;
+      }
       ref.current?.close();
       router.refresh();
     });

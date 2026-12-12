@@ -79,6 +79,20 @@ describe('pedidos', () => {
     });
   });
 
+  it('falta_stock solo en pedidos activos y con disponible negativo', async () => {
+    await withTx(async (db) => {
+      const b = await base(db);
+      const a = await crear(db, payload(b, [{ producto_id: b.rosa, cantidad: 150 }]));
+      await db.query('select cancelar_pedido($1, $2)', [a, 'x']);
+      const c = await crear(db, payload(b, [{ producto_id: b.rosa, cantidad: 99 }]));
+      const f = async (id: number) => (await db.query('select falta_stock from v_pedidos where id=$1', [id])).rows[0].falta_stock;
+      expect(await f(a)).toBe(false);
+      expect(await f(c)).toBe(false);
+      await db.query('select actualizar_pedido($1, $2::jsonb)', [c, JSON.stringify({ lineas: [{ id: (await db.query('select id from lineas_pedido where pedido_id=$1', [c])).rows[0].id, cantidad: 101 }] })]);
+      expect(await f(c)).toBe(true);
+    });
+  });
+
   it('editar cantidad ajusta la reserva', async () => {
     await withTx(async (db) => {
       const b = await base(db);

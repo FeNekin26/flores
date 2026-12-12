@@ -83,7 +83,8 @@ create view public.v_pedidos with (security_invoker = true) as
 select pe.*, c.nombre as cliente_nombre, ci.nombre as ciudad_nombre,
        exists (
          select 1 from public.lineas_pedido l join public.v_stock s on s.producto_id = l.producto_id
-         where l.pedido_id = pe.id and l.cantidad > l.cantidad_entregada and s.disponible < 0
+         where pe.estado not in ('entregado','cancelado')
+           and l.pedido_id = pe.id and l.cantidad > l.cantidad_entregada and s.disponible < 0
        ) as falta_stock
 from public.pedidos pe
 join public.clientes c on c.id = pe.cliente_id

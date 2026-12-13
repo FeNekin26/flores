@@ -17,7 +17,7 @@ Esta guía explica, paso a paso, cómo publicarla con **Supabase** (base de dato
 
 ## 2. Aplicar las migraciones (crear las tablas)
 
-Las migraciones están en la carpeta `supabase/migrations` (de `0001` a `0013`) y **deben aplicarse en ese orden**. Elija una de estas dos formas.
+Las migraciones están en la carpeta `supabase/migrations` (de `0001` a `0014`) y **deben aplicarse en ese orden**. Elija una de estas dos formas.
 
 **Opción A, con la terminal** (en la carpeta del proyecto):
 
@@ -29,7 +29,7 @@ npx supabase db push
 
 El ID del proyecto aparece en la URL de Supabase (`https://<ID>.supabase.co`). Le pedirá la contraseña de la base de datos del paso 1.
 
-**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0013_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
+**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0014_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
 
 ## 3. Crear el primer administrador
 

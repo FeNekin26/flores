@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { formatCLP } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
+import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { msgResumenDia, type Miembro } from '@/lib/whatsapp';
 import { GraficoBarras, type Punto } from '@/components/GraficoBarras';
 
 export type Indicadores = {
@@ -21,7 +23,7 @@ export type Graficos = {
 
 const TABLAS = ['pedidos', 'pagos', 'gastos', 'movimientos_stock', 'eventos_entrega'];
 
-export function IndicadoresPanel({ datos, graficos, hoy, esAdmin }: { datos: Indicadores; graficos: Graficos | null; hoy: string; esAdmin: boolean }) {
+export function IndicadoresPanel({ datos, graficos, equipo, hoy, esAdmin }: { datos: Indicadores; graficos: Graficos | null; equipo: Miembro[]; hoy: string; esAdmin: boolean }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -62,6 +64,7 @@ export function IndicadoresPanel({ datos, graficos, hoy, esAdmin }: { datos: Ind
           return <li key={titulo}>{href ? <Link href={href} className="block h-full">{cuerpo}</Link> : cuerpo}</li>;
         })}
       </ul>
+      <BotonWhatsapp etiqueta="Compartir resumen del día" equipo={equipo} texto={msgResumenDia(datos)} />
       {graficos ? (
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
           <GraficoBarras titulo="Ventas de los últimos 6 meses" datos={graficos.ventas_meses} formato="clp" />

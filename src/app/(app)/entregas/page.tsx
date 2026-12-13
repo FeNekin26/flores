@@ -1,7 +1,9 @@
-import { createClient, getSesion } from '@/lib/supabase/server';
+import { createClient, getSesion, rpc } from '@/lib/supabase/server';
 import { hoySantiago } from '@/lib/format';
 import { agruparPorCiudad, ESTADO_ENTREGA } from '@/lib/pedido';
 import { Card } from '@/components/ui/Card';
+import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { msgRuta, type Miembro } from '@/lib/whatsapp';
 import { EntregaCard, type Entrega } from '@/components/EntregaCard';
 
 type Filtros = { ciudad: string; ver: string; estado: string; repartidor: string };
@@ -18,10 +20,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
   if (f.estado in ESTADO_ENTREGA) q = q.eq('estado_entrega', f.estado);
   if (f.repartidor === 'sin') q = q.is('repartidor_id', null);
   else if (uuid.test(f.repartidor)) q = q.eq('repartidor_id', f.repartidor);
-  const [{ data, error }, { data: reps }] = await Promise.all([
+  const [{ data, error }, { data: reps }, eq] = await Promise.all([
     q,
     gestiona ? supabase.from('perfiles').select('id, nombre').eq('rol', 'repartidor').eq('activo', true).order('nombre') : Promise.resolve({ data: null }),
+    rpc<Miembro[]>('equipo_whatsapp', {}),
   ]);
+  const equipo = eq.ok ? eq.data : [];
   if (error) return <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudieron cargar las entregas; recargue la página</p>;
 
   const todas = ((data ?? []) as (Omit<Entrega, 'ciudad'> & { ciudad: string | null })[]).map((e) => ({ ...e, ciudad: e.ciudad ?? 'Sin ciudad' }));
@@ -53,9 +57,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
       </form>
       {grupos.length === 0 ? <Card><p className="text-sm">No hay entregas que mostrar.</p></Card> : grupos.map((g) => (
         <section key={g.ciudad} className="space-y-2">
-          <h2 className="text-lg font-semibold text-fucsia">{g.ciudad} ({g.items.length})</h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-fucsia">{g.ciudad} ({g.items.length})</h2>
+            {gestiona && <BotonWhatsapp etiqueta="Enviar ruta" equipo={equipo.filter((m) => m.rol === 'repartidor')} texto={msgRuta(g.ciudad, hoy, g.items)} />}
+          </div>
           <ul className="space-y-3">
-            {g.items.map((e) => <EntregaCard key={e.pedido_id} e={e} hoy={hoy} repartidores={gestiona ? (reps ?? []) : null} />)}
+            {g.items.map((e) => <EntregaCard key={e.pedido_id} e={e} hoy={hoy} repartidores={gestiona ? (reps ?? []) : null} equipo={equipo} rol={sesion?.rol} />)}
           </ul>
         </section>
       ))}

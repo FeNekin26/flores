@@ -1,23 +1,27 @@
 import Link from 'next/link';
-import { createClient, getSesion } from '@/lib/supabase/server';
+import { createClient, getSesion, rpc } from '@/lib/supabase/server';
 import { Badge } from '@/components/ui/Badge';
 import { Card } from '@/components/ui/Card';
 import { CierreSemanaDialog } from '@/components/CierreSemanaDialog';
+import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { msgReposicion, type Miembro } from '@/lib/whatsapp';
 import { MovimientoDialog } from '@/components/MovimientoDialog';
 
-type Fila = { producto_id: number; tipo: string; tamano: string; nombre: string; fisico: number; reservado: number; disponible: number; stock_bajo: boolean; costo: number };
+type Fila = { producto_id: number; tipo: string; tamano: string; nombre: string; fisico: number; reservado: number; disponible: number; stock_bajo: boolean; umbral: number; costo: number };
 const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tipo?: string; tamano?: string }> }) {
   const sp = await searchParams;
   const esAdmin = (await getSesion())?.rol === 'admin';
   const supabase = await createClient();
-  const { data, error } = await supabase.from('v_stock').select('producto_id, tipo, tamano, nombre, fisico, reservado, disponible, stock_bajo, costo').order('tipo').order('tamano');
+  const { data, error } = await supabase.from('v_stock').select('producto_id, tipo, tamano, nombre, fisico, reservado, disponible, stock_bajo, umbral, costo').order('tipo').order('tamano');
   if (error) return <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudo cargar el inventario. Intente nuevamente.</p>;
   const todas = (data ?? []) as Fila[];
   // cerrar_semana da de baja todo producto con stock físico, activo o no
   const { data: conStock } = await supabase.from('v_productos').select('id, nombre, stock_fisico, costo_adquisicion, activo').gt('stock_fisico', 0).order('nombre');
   const sobrantes = (conStock ?? []).map((p) => ({ id: p.id, nombre: p.activo ? p.nombre : `${p.nombre} (inactivo)`, fisico: p.stock_fisico, costo: p.costo_adquisicion }));
+  const eq = await rpc<Miembro[]>('equipo_whatsapp', {});
+  const bajos = todas.filter((f) => f.stock_bajo).map((f) => ({ nombre: f.nombre, disponible: f.disponible, umbral: f.umbral }));
   const tipos = [...new Set(todas.map((f) => f.tipo))];
   const tamanos = [...new Set(todas.map((f) => f.tamano))];
   const filas = todas.filter((f) => (!sp.tipo || f.tipo === sp.tipo) && (!sp.tamano || f.tamano === sp.tamano));
@@ -37,8 +41,9 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
     <div className="max-w-5xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Inventario</h1>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Link href="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-lg border border-fucsia/40 px-4 font-medium text-fucsia">Movimientos</Link>
+          {bajos.length > 0 && <BotonWhatsapp etiqueta="Enviar lista de reposición" equipo={eq.ok ? eq.data : []} texto={msgReposicion(bajos)} />}
           {esAdmin && <CierreSemanaDialog sobrantes={sobrantes} />}
         </div>
       </div>

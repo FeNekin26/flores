@@ -1,6 +1,8 @@
 import { formatCLP } from '@/lib/format';
 import { ESTADO_ENTREGA, ESTADO_PAGO } from '@/lib/pedido';
 import { Badge } from '@/components/ui/Badge';
+import { BotonWhatsapp } from '@/components/BotonWhatsapp';
+import { msgPedidoRepartidor, msgProblemaEntrega, type Miembro } from '@/lib/whatsapp';
 import { AsignarRepartidor, EntregaDialog, type LineaEntrega } from './EntregaDialog';
 
 export type Entrega = {
@@ -10,8 +12,9 @@ export type Entrega = {
 };
 const tonoPago = (e: string) => ({ pagado: 'verde', parcial: 'ambar', pendiente: 'rojo', a_favor: 'azul', anulado: 'gris' } as const)[e as 'pagado'];
 
-export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string; repartidores: { id: string; nombre: string }[] | null }) {
+export function EntregaCard({ e, hoy, repartidores, equipo = [], rol }: { e: Entrega; hoy: string; repartidores: { id: string; nombre: string }[] | null; equipo?: Miembro[]; rol?: string }) {
   const abierta = e.estado !== 'entregado' && e.estado !== 'cancelado';
+  const telRepartidor = e.repartidor_id ? equipo.find((m) => m.id === e.repartidor_id)?.telefono ?? null : null;
   return (
     <li className="space-y-3 rounded-xl border border-tierra/15 bg-white p-3">
       <div className="flex items-start justify-between gap-2">
@@ -36,6 +39,12 @@ export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string;
       {e.observaciones && <p className="text-sm text-tinta/70">Obs.: {e.observaciones}</p>}
       {e.ultimo_motivo && <p className="text-sm text-amber-800">Último motivo: {e.ultimo_motivo}</p>}
       {abierta && repartidores && <AsignarRepartidor pedidoId={e.pedido_id} actual={e.repartidor_id} repartidores={repartidores} />}
+      {abierta && (rol === 'admin' || rol === 'vendedor') && e.repartidor_id && (
+        <BotonWhatsapp etiqueta="Enviar al repartidor" telefono={telRepartidor} texto={msgPedidoRepartidor(e)} />
+      )}
+      {abierta && rol === 'repartidor' && (
+        <BotonWhatsapp etiqueta="Avisar problema en entrega" equipo={equipo.filter((m) => m.rol === 'admin' || m.rol === 'vendedor')} texto={msgProblemaEntrega(e, e.ultimo_motivo ?? '(escriba el motivo)')} />
+      )}
       {abierta && <EntregaDialog pedidoId={e.pedido_id} lineas={e.lineas} repartidores={repartidores} actual={e.repartidor_id} enReparto={e.estado_entrega === 'en_reparto'} hoy={hoy} />}
     </li>
   );

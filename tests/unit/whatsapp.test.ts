@@ -28,12 +28,13 @@ describe('mensajes', () => {
     expect(m).toContain('Saldo a cobrar: $4.000');
     expect(m).toContain('• Rosa Grande x2');
     expect(m).toContain('Timbre malo');
+    expect(m).toContain('Fecha programada: 2026-12-14');
     expect(msgPedidoRepartidor({ ...e, observaciones: null })).not.toContain('Obs');
   });
   it('ruta', () => {
     const m = msgRuta('Temuco', '2026-12-14', [e]);
     expect(m).toContain('Temuco');
-    expect(m).toContain('#12 Ana Pérez - Calle 1 #23 - saldo $4.000');
+    expect(m).toContain('#12 Ana Pérez - Calle 1 #23 - 2026-12-14 - saldo $4.000');
   });
   it('reposición', () => {
     const m = msgReposicion([{ nombre: 'Rosa', disponible: -5, umbral: 3 }, { nombre: 'Lirio', disponible: 1, umbral: 3 }]);

@@ -8,6 +8,7 @@ import { EntregaCard, type Entrega } from '@/components/EntregaCard';
 
 type Filtros = { ciudad: string; ver: string; estado: string; repartidor: string };
 const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
+const abiertas = (es: Entrega[]) => es.filter((e) => ['pendiente', 'preparado', 'listo'].includes(e.estado));
 const uuid = /^[0-9a-f-]{36}$/i;
 
 export default async function Page({ searchParams }: { searchParams: Promise<Partial<Filtros>> }) {
@@ -59,7 +60,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
         <section key={g.ciudad} className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="text-lg font-semibold text-fucsia">{g.ciudad} ({g.items.length})</h2>
-            {gestiona && <BotonWhatsapp etiqueta="Enviar ruta" equipo={equipo.filter((m) => m.rol === 'repartidor')} texto={msgRuta(g.ciudad, hoy, g.items)} />}
+            {gestiona && abiertas(g.items).length > 0 && <BotonWhatsapp etiqueta="Enviar ruta" equipo={equipo.filter((m) => m.rol === 'repartidor')} texto={msgRuta(g.ciudad, hoy, abiertas(g.items))} />}
           </div>
           <ul className="space-y-3">
             {g.items.map((e) => <EntregaCard key={e.pedido_id} e={e} hoy={hoy} repartidores={gestiona ? (reps ?? []) : null} equipo={equipo} rol={sesion?.rol} />)}

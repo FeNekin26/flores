@@ -18,6 +18,7 @@ export function msgPedidoRepartidor(e: Entrega): string {
     `Teléfono: ${e.cliente_telefono}`,
     `Dirección: ${e.direccion}, ${e.ciudad}`,
     ...e.lineas.map((l) => `• ${l.producto} x${l.pendiente}`),
+    `Fecha programada: ${e.fecha_entrega_programada}`,
     `Total: ${formatCLP(e.total)}`,
     `Saldo a cobrar: ${formatCLP(e.saldo)}`,
     ...(e.observaciones ? [`Observaciones: ${e.observaciones}`] : []),
@@ -27,7 +28,7 @@ export function msgPedidoRepartidor(e: Entrega): string {
 export function msgRuta(ciudad: string, fecha: string, es: Entrega[]): string {
   return [
     `Ruta ${ciudad} - ${fecha}`,
-    ...es.map((e) => `#${e.numero} ${e.cliente_nombre} - ${e.direccion} - saldo ${formatCLP(e.saldo)}`),
+    ...es.map((e) => `#${e.numero} ${e.cliente_nombre} - ${e.direccion} - ${e.fecha_entrega_programada} - saldo ${formatCLP(e.saldo)}`),
   ].join('\n');
 }
 

@@ -4,6 +4,7 @@ import { menuParaRol } from '@/lib/menu';
 import { logout } from '../login/actions';
 import { Nav } from './nav';
 import { MenuMovil } from './menu-movil';
+import { Notificaciones } from '@/components/Notificaciones';
 import { Marca } from '@/components/Marca';
 
 function Logo() {
@@ -36,6 +37,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
               <span className="font-medium">{s.nombre}</span>{' '}
               <span className="rounded-full bg-sol px-2 py-0.5 text-xs font-medium capitalize text-tinta">{s.rol}</span>
             </p>
+            <Notificaciones />
             <form action={logout}>
               <button className="min-h-11 whitespace-nowrap rounded-lg px-2 text-sm font-medium underline underline-offset-4 hover:bg-white/15 lg:text-fucsia lg:hover:bg-rosa">Cerrar sesión</button>
             </form>

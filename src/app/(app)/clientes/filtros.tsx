@@ -2,7 +2,7 @@
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
-const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 export function Filtros({ q, ciudad, agrupar, ciudades }: { q: string; ciudad: string; agrupar: boolean; ciudades: { id: number; nombre: string }[] }) {
   const router = useRouter();

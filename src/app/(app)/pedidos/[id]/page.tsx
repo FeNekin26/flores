@@ -37,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
     <div className="max-w-3xl space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Pedido #{p.numero}</h1>
-        {abierto && <Link href={`/pedidos/${pid}/editar`} className="inline-flex min-h-11 items-center rounded-lg border border-[#2f6b4f]/40 px-4 font-medium">Editar</Link>}
+        {abierto && <Link href={`/pedidos/${pid}/editar`} className="inline-flex min-h-11 items-center rounded-lg border border-fucsia/40 px-4 font-medium">Editar</Link>}
       </div>
 
       <Card className="space-y-1">
@@ -55,7 +55,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
 
       <Card>
         <h2 className="mb-2 font-semibold">Productos</h2>
-        <ul className="divide-y divide-[#2f6b4f]/10">
+        <ul className="divide-y divide-tierra/10">
           {((lineas ?? []) as unknown as Linea[]).map((l) => (
             <li key={l.id} className="flex flex-wrap justify-between gap-x-4 py-2 text-sm">
               <span className="font-medium">{nombreProd(l.productos)}</span>

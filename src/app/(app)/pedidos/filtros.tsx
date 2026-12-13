@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { ESTADO_PAGO, ESTADO_PEDIDO } from '@/lib/pedido';
 
-const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 export type FiltrosPedido = { q: string; ciudad: string; estado: string; pago: string; por: string; desde: string; hasta: string; falta: string };
 
 export function Filtros({ inicial, ciudades }: { inicial: FiltrosPedido; ciudades: { id: number; nombre: string }[] }) {

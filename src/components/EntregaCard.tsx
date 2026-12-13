@@ -13,11 +13,11 @@ const tonoPago = (e: string) => ({ pagado: 'verde', parcial: 'ambar', pendiente:
 export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string; repartidores: { id: string; nombre: string }[] | null }) {
   const abierta = e.estado !== 'entregado' && e.estado !== 'cancelado';
   return (
-    <li className="space-y-3 rounded-xl border border-[#2f6b4f]/15 bg-white p-3">
+    <li className="space-y-3 rounded-xl border border-tierra/15 bg-white p-3">
       <div className="flex items-start justify-between gap-2">
         <div>
           <p className="font-semibold">#{e.numero} {e.cliente_nombre}</p>
-          <a href={`tel:${e.cliente_telefono}`} className="inline-flex min-h-11 items-center text-[#2f6b4f] underline">{e.cliente_telefono}</a>
+          <a href={`tel:${e.cliente_telefono}`} className="inline-flex min-h-11 items-center text-fucsia underline">{e.cliente_telefono}</a>
         </div>
         <b>{formatCLP(e.total)}</b>
       </div>
@@ -33,7 +33,7 @@ export function EntregaCard({ e, hoy, repartidores }: { e: Entrega; hoy: string;
         <span>Programada {e.fecha_entrega_programada}</span>
         {e.repartidor && <span>· {e.repartidor}</span>}
       </div>
-      {e.observaciones && <p className="text-sm text-[#1f2a24]/70">Obs.: {e.observaciones}</p>}
+      {e.observaciones && <p className="text-sm text-tinta/70">Obs.: {e.observaciones}</p>}
       {e.ultimo_motivo && <p className="text-sm text-amber-800">Último motivo: {e.ultimo_motivo}</p>}
       {abierta && repartidores && <AsignarRepartidor pedidoId={e.pedido_id} actual={e.repartidor_id} repartidores={repartidores} />}
       {abierta && <EntregaDialog pedidoId={e.pedido_id} lineas={e.lineas} repartidores={repartidores} actual={e.repartidor_id} enReparto={e.estado_entrega === 'en_reparto'} hoy={hoy} />}

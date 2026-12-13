@@ -7,7 +7,7 @@ import { fechaValida, rangoPeriodo, sumarDias, type TipoPeriodo } from '@/lib/pe
 type SP = { tipo?: string; ref?: string; desde?: string; hasta?: string };
 type Fila = { clave: string; cantidad: number | string; ventas: number | string; ganancia_bruta: number | string };
 const TIPOS = [['dia', 'Día'], ['semana', 'Semana'], ['mes', 'Mes'], ['anio', 'Año'], ['personalizado', 'Personalizado']] as const;
-const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 const aviso = (t: string) => <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{t}</p>;
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const dmy = (s: string) => `${s.slice(8)}-${s.slice(5, 7)}-${s.slice(0, 4)}`;
@@ -29,14 +29,14 @@ function Tabla({ titulo, filas, dim, margen }: { titulo: string; filas: Fila[]; 
   return (
     <Card className="overflow-x-auto">
       <h2 className="mb-2 font-semibold">{titulo}</h2>
-      {filas.length === 0 ? <p className="text-sm text-[#1f2a24]/70">Sin ventas en este período.</p> : (
+      {filas.length === 0 ? <p className="text-sm text-tinta/70">Sin ventas en este período.</p> : (
         <table className="w-full text-sm [&_td]:pl-2 [&_th]:pl-2">
-          <thead><tr className="border-b border-[#2f6b4f]/20 text-left"><th className="py-1">{dim === 'dia' || dim === 'mes' ? 'Período' : 'Nombre'}</th><th className="text-right">Cant.</th><th className="text-right">Ventas</th><th className="text-right">Ganancia bruta</th>{margen && <th className="text-right">Margen</th>}</tr></thead>
+          <thead><tr className="border-b border-tierra/20 text-left"><th className="py-1">{dim === 'dia' || dim === 'mes' ? 'Período' : 'Nombre'}</th><th className="text-right">Cant.</th><th className="text-right">Ventas</th><th className="text-right">Ganancia bruta</th>{margen && <th className="text-right">Margen</th>}</tr></thead>
           <tbody>
             {filas.map((f) => {
               const v = Number(f.ventas);
               return (
-                <tr key={f.clave} className="border-b border-[#2f6b4f]/10">
+                <tr key={f.clave} className="border-b border-tierra/10">
                   <td className="py-1">{etiquetaClave(f.clave, dim)}</td><td className="text-right">{Number(f.cantidad)}</td>
                   <td className="text-right">{formatCLP(v)}</td><td className="text-right">{formatCLP(Number(f.ganancia_bruta))}</td>
                   {margen && <td className="text-right">{v === 0 ? '—' : `${((Number(f.ganancia_bruta) / v) * 100).toFixed(1).replace('.', ',')}%`}</td>}
@@ -61,7 +61,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
     ? 'Ingrese fechas válidas; "desde" no puede ser posterior a "hasta".' : '';
 
   const nav = (r: string) => `/ventas?tipo=${tipo}&ref=${r}`;
-  const flecha = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-[#2f6b4f]/40 text-lg';
+  const flecha = 'inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-fucsia/40 text-lg';
 
   const cabecera = (
     <>
@@ -70,7 +70,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
         {TIPOS.map(([t, l]) => (
           <Link key={t} href={t === 'personalizado' ? `/ventas?tipo=personalizado&desde=${rango.desde || ref}&hasta=${rango.hasta || ref}` : `/ventas?tipo=${t}&ref=${ref}`}
             aria-current={t === tipo ? 'page' : undefined}
-            className={`inline-flex min-h-11 items-center rounded-lg border border-[#2f6b4f]/40 px-4 font-medium ${t === tipo ? 'bg-[#2f6b4f] text-white' : 'text-[#2f6b4f]'}`}>{l}</Link>
+            className={`inline-flex min-h-11 items-center rounded-lg border border-fucsia/40 px-4 font-medium ${t === tipo ? 'bg-fucsia text-white' : 'text-fucsia'}`}>{l}</Link>
         ))}
       </div>
       {pers ? (
@@ -115,12 +115,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<SP>
       {cabecera}
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
         {tarjetas.map(([t, v]) => (
-          <Card key={t} className={`!p-3 ${t === 'Ganancia neta' ? 'bg-[#e8f3ec]' : ''}`}>
-            <p className="text-sm text-[#1f2a24]/70">{t}</p><p className="text-xl font-semibold">{formatCLP(v)}</p>
+          <Card key={t} className={`!p-3 ${t === 'Ganancia neta' ? 'bg-sol/40' : ''}`}>
+            <p className="text-sm text-tinta/70">{t}</p><p className="text-xl font-semibold">{formatCLP(v)}</p>
           </Card>
         ))}
       </div>
-      <p className="rounded-lg bg-[#e8f3ec] p-3 text-sm">Las compras de flores (reposiciones) no se restan aparte: ya están en el costo de lo vendido y en las mermas.</p>
+      <p className="rounded-lg bg-rosa p-3 text-sm">Las compras de flores (reposiciones) no se restan aparte: ya están en el costo de lo vendido y en las mermas.</p>
       <div className="grid gap-4 md:grid-cols-2">
         <Tabla titulo="Por tipo" filas={porTipo} dim="tipo" />
         <Tabla titulo="Por tamaño" filas={porTamano} dim="tamano" />

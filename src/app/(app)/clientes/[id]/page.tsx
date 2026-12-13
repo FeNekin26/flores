@@ -29,14 +29,14 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     <div className="max-w-3xl space-y-4">
       <h1 className="text-2xl font-semibold">{c.nombre}</h1>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Card><p className="text-sm">Deuda</p><p className={`text-2xl font-semibold ${Number(c.deuda) > 0 ? 'text-red-700' : 'text-[#2f6b4f]'}`}>{formatCLP(Number(c.deuda))}</p></Card>
+        <Card><p className="text-sm">Deuda</p><p className={`text-2xl font-semibold ${Number(c.deuda) > 0 ? 'text-red-700' : 'text-fucsia'}`}>{formatCLP(Number(c.deuda))}</p></Card>
         <Card>
           <p className="text-sm">Total comprado en el período</p>
           <p className="text-2xl font-semibold">{formatCLP(Number(periodo?.total ?? 0))} <span className="text-sm font-normal">({Number(periodo?.pedidos ?? 0)} pedidos)</span></p>
           <form className="mt-2 flex flex-wrap items-end gap-2 text-sm">
-            <label>Desde<input type="date" name="desde" defaultValue={desde} className="block min-h-11 rounded-lg border border-[#2f6b4f]/30 px-2" /></label>
-            <label>Hasta<input type="date" name="hasta" defaultValue={hasta} className="block min-h-11 rounded-lg border border-[#2f6b4f]/30 px-2" /></label>
-            <button className="min-h-11 rounded-lg border border-[#2f6b4f] px-3 text-[#2f6b4f]">Ver</button>
+            <label>Desde<input type="date" name="desde" defaultValue={desde} className="block min-h-11 rounded-lg border border-tierra/30 px-2" /></label>
+            <label>Hasta<input type="date" name="hasta" defaultValue={hasta} className="block min-h-11 rounded-lg border border-tierra/30 px-2" /></label>
+            <button className="min-h-11 rounded-lg border border-fucsia px-3 text-fucsia">Ver</button>
           </form>
         </Card>
       </div>
@@ -56,7 +56,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
           <ul className="text-sm">
             {pedidos.map((p) => (
               <li key={p.id}>
-                <Link href={`/pedidos/${p.id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 hover:bg-[#e8f3ec]">
+                <Link href={`/pedidos/${p.id}`} className="flex min-h-11 flex-wrap items-center justify-between gap-x-4 hover:bg-rosa">
                   <span>#{p.numero} · {p.fecha_pedido} · {p.estado}</span>
                   <span>{formatCLP(p.total)} {p.estado_pago === 'anulado' ? '—' : p.estado_pago}</span>
                 </Link>

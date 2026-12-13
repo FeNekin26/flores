@@ -16,7 +16,7 @@ export type PedidoEditable = {
   lineas: { id: number; producto_id: number; cantidad: number; cantidad_entregada: number; precio_unitario: number }[];
 };
 
-const caja = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
   ciudades: { id: number; nombre: string }[];
@@ -95,18 +95,18 @@ export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
 
   return (
     <div className="space-y-4">
-      <section className="space-y-2 rounded-xl border border-[#2f6b4f]/15 bg-white p-4">
+      <section className="space-y-2 rounded-xl border border-tierra/15 bg-white p-4">
         {pedido ? (
-          <p className="font-medium">{pedido.cliente.nombre} <span className="text-sm font-normal text-[#1f2a24]/70">{pedido.cliente.telefono}</span></p>
+          <p className="font-medium">{pedido.cliente.nombre} <span className="text-sm font-normal text-tinta/70">{pedido.cliente.telefono}</span></p>
         ) : (
           <>
             <Input label="Teléfono del cliente" type="tel" inputMode="tel" placeholder="9 1234 5678" autoFocus value={telefono}
               onChange={(e) => { setTelefono(e.target.value); setCliente(null); setCrearCli(false); }}
               onBlur={() => !cliente && buscar(telefono)} />
             {aviso && <p role="alert" className="text-sm text-red-700">{aviso}</p>}
-            {cliente && <p role="status" className="text-sm text-[#2f6b4f]">Cliente: <b>{cliente.nombre}</b></p>}
+            {cliente && <p role="status" className="text-sm text-fucsia">Cliente: <b>{cliente.nombre}</b></p>}
             {crearCli && (
-              <div className="rounded-lg bg-[#e8f3ec] p-3">
+              <div className="rounded-lg bg-rosa p-3">
                 <p className="mb-2 text-sm font-medium">Cliente nuevo</p>
                 <ClienteForm ciudades={ciudades} telefonoInicial={telefono} onSaved={() => buscar(telefono)} />
               </div>
@@ -116,7 +116,7 @@ export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
       </section>
 
       <form onSubmit={(e) => { e.preventDefault(); guardar(); }} className="space-y-4">
-      <section className="space-y-3 rounded-xl border border-[#2f6b4f]/15 bg-white p-4">
+      <section className="space-y-3 rounded-xl border border-tierra/15 bg-white p-4">
         <label className="block text-sm font-medium">Ciudad
           <select value={ciudadId} onChange={(e) => setCiudadId(e.target.value)} required className={caja}>
             <option value="" disabled>Seleccione…</option>
@@ -127,12 +127,12 @@ export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
         <Input label="Fecha de entrega" type="date" value={fecha} min={pedido ? undefined : hoy} onChange={(e) => setFecha(e.target.value)} required />
       </section>
 
-      <section className="space-y-3 rounded-xl border border-[#2f6b4f]/15 bg-white p-4">
+      <section className="space-y-3 rounded-xl border border-tierra/15 bg-white p-4">
         <h2 className="font-semibold">Productos</h2>
         {lineas.map((l, i) => {
           const r = restante(l.producto_id);
           return (
-            <div key={l.id ?? i} className="space-y-2 rounded-lg border border-[#2f6b4f]/15 p-3">
+            <div key={l.id ?? i} className="space-y-2 rounded-lg border border-tierra/15 p-3">
               <select aria-label="Producto" value={l.producto_id} onChange={(e) => elegirProducto(i, e.target.value)} required disabled={!!l.id} className={caja}>
                 <option value="" disabled>Tipo y tamaño…</option>
                 {productos.map((p) => <option key={p.producto_id} value={p.producto_id}>{p.nombre}</option>)}
@@ -146,7 +146,7 @@ export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
                 </label>
               </div>
               <div className="flex items-center justify-between text-sm">
-                {r ? <span className={r.disp < 0 ? 'font-medium text-red-700' : 'text-[#1f2a24]/70'}>Disponible: {r.disp}</span> : <span />}
+                {r ? <span className={r.disp < 0 ? 'font-medium text-red-700' : 'text-tinta/70'}>Disponible: {r.disp}</span> : <span />}
                 {lineas.length > 1 && l.entregada === 0 && (
                   <button type="button" className="min-h-11 px-2 text-red-700 underline" onClick={() => setLineas((ls) => ls.filter((_, j) => j !== i))}>Quitar</button>
                 )}
@@ -154,14 +154,14 @@ export function PedidoForm({ ciudades, productos, metodos, hoy, pedido }: {
             </div>
           );
         })}
-        <button type="button" className="min-h-11 rounded-lg border border-[#2f6b4f] px-3 font-medium text-[#2f6b4f]"
+        <button type="button" className="min-h-11 rounded-lg border border-fucsia px-3 font-medium text-fucsia"
           onClick={() => setLineas((ls) => [...ls, { producto_id: '', cantidad: '1', precio_unitario: '', original: 0, entregada: 0 }])}>
           Agregar otro producto
         </button>
         <p className="text-right text-lg font-semibold">Total: {formatCLP(total)}</p>
       </section>
 
-      <section className="space-y-3 rounded-xl border border-[#2f6b4f]/15 bg-white p-4">
+      <section className="space-y-3 rounded-xl border border-tierra/15 bg-white p-4">
         {!pedido && (
           <div className="flex gap-2">
             <Input label="Pago inicial (opcional)" type="number" inputMode="numeric" min={0} max={total} value={pago} onChange={(e) => setPago(e.target.value)} />

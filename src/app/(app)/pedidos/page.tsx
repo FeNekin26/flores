@@ -46,7 +46,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
     <div className="max-w-5xl space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Pedidos</h1>
-        <Link href="/pedidos/nuevo" className="inline-flex min-h-11 items-center rounded-lg bg-[#2f6b4f] px-4 font-medium text-white">Nuevo pedido</Link>
+        <Link href="/pedidos/nuevo" className="inline-flex min-h-11 items-center rounded-lg bg-fucsia px-4 font-medium text-white">Nuevo pedido</Link>
       </div>
       <Filtros inicial={f} ciudades={ciudades ?? []} />
       {filas.length === 0 ? <Card><p className="text-sm">No hay pedidos que coincidan.</p></Card> : (
@@ -54,21 +54,21 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
           <ul className="space-y-2 md:hidden">
             {filas.map((x) => (
               <li key={x.id}>
-                <Link href={`/pedidos/${x.id}`} className="block space-y-1 rounded-xl border border-[#2f6b4f]/15 bg-white p-3">
+                <Link href={`/pedidos/${x.id}`} className="block space-y-1 rounded-xl border border-tierra/15 bg-white p-3">
                   <span className="flex justify-between gap-2"><b>#{x.numero} {x.cliente_nombre}</b><b>{formatCLP(x.total)}</b></span>
-                  <span className="block text-sm text-[#1f2a24]/70">{x.ciudad_nombre} · Entrega {x.fecha_entrega_programada}</span>
+                  <span className="block text-sm text-tinta/70">{x.ciudad_nombre} · Entrega {x.fecha_entrega_programada}</span>
                   <Insignias f={x} />
                 </Link>
               </li>
             ))}
           </ul>
-          <table className="hidden w-full rounded-xl border border-[#2f6b4f]/15 bg-white text-left text-sm md:table">
-            <thead className="bg-[#e8f3ec]"><tr>
+          <table className="hidden w-full rounded-xl border border-tierra/15 bg-white text-left text-sm md:table">
+            <thead className="bg-rosa"><tr>
               {['N°', 'Cliente', 'Ciudad', 'Entrega', 'Estado', 'Total', 'Saldo'].map((h) => <th key={h} className="px-3 py-2 font-medium">{h}</th>)}
             </tr></thead>
             <tbody>
               {filas.map((x) => (
-                <tr key={x.id} className="border-t border-[#2f6b4f]/10 hover:bg-[#e8f3ec]/50">
+                <tr key={x.id} className="border-t border-tierra/10 hover:bg-rosa/50">
                   <td className="px-3 py-2"><Link className="underline" href={`/pedidos/${x.id}`}>#{x.numero}</Link></td>
                   <td className="px-3 py-2">{x.cliente_nombre}</td>
                   <td className="px-3 py-2">{x.ciudad_nombre}</td>

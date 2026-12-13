@@ -49,14 +49,14 @@ export function IndicadoresPanel({ datos, hoy, esAdmin }: { datos: Indicadores; 
         {tarjetas.map(([titulo, valor, href]) => {
           const cuerpo = (
             <Card className="h-full">
-              <p className="text-sm text-[#1f2a24]/70">{titulo}</p>
-              <p className="mt-1 text-2xl font-semibold text-[#2f6b4f]">{valor}</p>
+              <p className="text-sm text-tinta/70">{titulo}</p>
+              <p className="mt-1 text-2xl font-semibold text-fucsia">{valor}</p>
             </Card>
           );
           return <li key={titulo}>{href ? <Link href={href} className="block h-full">{cuerpo}</Link> : cuerpo}</li>;
         })}
       </ul>
-      <Card className="bg-[#e8f3ec]"><p className="text-sm">Gráficos disponibles en la siguiente fase</p></Card>
+      <Card className="bg-rosa"><p className="text-sm">Gráficos disponibles en la siguiente fase</p></Card>
     </>
   );
 }

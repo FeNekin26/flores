@@ -6,7 +6,7 @@ import { CierreSemanaDialog } from '@/components/CierreSemanaDialog';
 import { MovimientoDialog } from '@/components/MovimientoDialog';
 
 type Fila = { producto_id: number; tipo: string; tamano: string; nombre: string; fisico: number; reservado: number; disponible: number; stock_bajo: boolean; costo: number };
-const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ tipo?: string; tamano?: string }> }) {
   const sp = await searchParams;
@@ -38,12 +38,12 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Inventario</h1>
         <div className="flex gap-2">
-          <Link href="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-lg border border-[#2f6b4f]/40 px-4 font-medium text-[#2f6b4f]">Movimientos</Link>
+          <Link href="/inventario/movimientos" className="inline-flex min-h-11 items-center rounded-lg border border-fucsia/40 px-4 font-medium text-fucsia">Movimientos</Link>
           {esAdmin && <CierreSemanaDialog sobrantes={sobrantes} />}
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
-        {resumen.map(([t, v]) => <Card key={t} className="!p-3"><p className="text-sm text-[#1f2a24]/70">{t}</p><p className="text-2xl font-semibold">{v}</p></Card>)}
+        {resumen.map(([t, v]) => <Card key={t} className="!p-3"><p className="text-sm text-tinta/70">{t}</p><p className="text-2xl font-semibold">{v}</p></Card>)}
       </div>
       <form className="flex flex-wrap gap-2">
         <select name="tipo" aria-label="Tipo" defaultValue={sp.tipo ?? ''} className={caja}><option value="">Todos los tipos</option>{tipos.map((t) => <option key={t}>{t}</option>)}</select>
@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         <>
           <ul className="space-y-2 md:hidden">
             {filas.map((f) => (
-              <li key={f.producto_id} className="space-y-2 rounded-xl border border-[#2f6b4f]/15 bg-white p-3">
+              <li key={f.producto_id} className="space-y-2 rounded-xl border border-tierra/15 bg-white p-3">
                 <span className="flex items-center justify-between gap-2"><b>{f.nombre}</b>{f.stock_bajo && <Badge tono="rojo">Stock bajo</Badge>}</span>
                 <span className="block text-sm">Físico {f.fisico} · Reservado {f.reservado} · Disponible {f.disponible}</span>
                 <Acciones f={f} />
@@ -62,10 +62,10 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             ))}
           </ul>
           <table className="hidden w-full text-sm md:table">
-            <thead><tr className="border-b border-[#2f6b4f]/20 text-left"><th className="py-2">Tipo</th><th>Tamaño</th><th>Físico</th><th>Reservado</th><th>Disponible</th><th></th><th></th></tr></thead>
+            <thead><tr className="border-b border-tierra/20 text-left"><th className="py-2">Tipo</th><th>Tamaño</th><th>Físico</th><th>Reservado</th><th>Disponible</th><th></th><th></th></tr></thead>
             <tbody>
               {filas.map((f) => (
-                <tr key={f.producto_id} className="border-b border-[#2f6b4f]/10">
+                <tr key={f.producto_id} className="border-b border-tierra/10">
                   <td className="py-2">{f.tipo}</td><td>{f.tamano}</td><td>{f.fisico}</td><td>{f.reservado}</td><td>{f.disponible}</td>
                   <td>{f.stock_bajo && <Badge tono="rojo">Stock bajo</Badge>}</td>
                   <td className="py-2"><Acciones f={f} /></td>

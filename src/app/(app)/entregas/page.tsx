@@ -5,7 +5,7 @@ import { Card } from '@/components/ui/Card';
 import { EntregaCard, type Entrega } from '@/components/EntregaCard';
 
 type Filtros = { ciudad: string; ver: string; estado: string; repartidor: string };
-const caja = 'min-h-11 rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'min-h-11 rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 const uuid = /^[0-9a-f-]{36}$/i;
 
 export default async function Page({ searchParams }: { searchParams: Promise<Partial<Filtros>> }) {
@@ -49,11 +49,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<Par
             {reps?.map((r) => <option key={r.id} value={r.id}>{r.nombre}</option>)}
           </select>
         )}
-        <button className="min-h-11 rounded-lg bg-[#2f6b4f] px-4 font-medium text-white">Filtrar</button>
+        <button className="min-h-11 rounded-lg bg-fucsia px-4 font-medium text-white">Filtrar</button>
       </form>
       {grupos.length === 0 ? <Card><p className="text-sm">No hay entregas que mostrar.</p></Card> : grupos.map((g) => (
         <section key={g.ciudad} className="space-y-2">
-          <h2 className="text-lg font-semibold text-[#2f6b4f]">{g.ciudad} ({g.items.length})</h2>
+          <h2 className="text-lg font-semibold text-fucsia">{g.ciudad} ({g.items.length})</h2>
           <ul className="space-y-3">
             {g.items.map((e) => <EntregaCard key={e.pedido_id} e={e} hoy={hoy} repartidores={gestiona ? (reps ?? []) : null} />)}
           </ul>

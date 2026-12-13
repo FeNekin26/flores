@@ -1,13 +1,21 @@
 @import "tailwindcss";
 
+/* Paleta del logo Flores Ohana */
 :root {
-  --background: #fbfcfa;
-  --foreground: #1f2a24;
+  --background: #fffbf8;
+  --foreground: #3b2416;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-fucsia: #d4005a;
+  --color-fucsia-oscuro: #a80047;
+  --color-naranjo: #f0962e;
+  --color-tierra: #8f5e24;
+  --color-sol: #f9e27a;
+  --color-tinta: #3b2416;
+  --color-rosa: #fdedf3;
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
@@ -16,4 +24,36 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+::selection {
+  background: var(--color-sol);
+  color: var(--color-tinta);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-naranjo);
+  outline-offset: 2px;
+}
+
+input, select, textarea {
+  accent-color: var(--color-fucsia);
+  caret-color: var(--color-fucsia);
+}
+
+input:focus, select:focus, textarea:focus {
+  border-color: var(--color-fucsia);
+}
+
+a, button, summary {
+  transition: background-color 150ms ease-out, color 150ms ease-out;
+}
+
+/* Franja de cuatro colores, como las capas del logo */
+.franja {
+  height: 6px;
+  background: linear-gradient(90deg,
+    var(--color-tierra) 0 25%, var(--color-naranjo) 25% 50%,
+    var(--color-fucsia) 50% 75%, var(--color-sol) 75% 100%);
 }

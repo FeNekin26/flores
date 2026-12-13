@@ -4,6 +4,16 @@ import { menuParaRol } from '@/lib/menu';
 import { logout } from '../login/actions';
 import { Nav } from './nav';
 import { MenuMovil } from './menu-movil';
+import { Marca } from '@/components/Marca';
+
+function Logo() {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="grid size-10 place-items-center rounded-full bg-white"><Marca size={34} /></span>
+      <span className="whitespace-nowrap text-base font-semibold text-white lg:text-lg">Gestión de Flores</span>
+    </div>
+  );
+}
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const s = await getSesion();
@@ -11,23 +21,28 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const items = menuParaRol(s.rol);
   return (
     <div className="min-h-screen lg:flex">
-      <aside className="hidden w-60 shrink-0 border-r border-[#2f6b4f]/15 bg-[#e8f3ec] p-3 lg:block">
-        <p className="mb-4 px-3 text-lg font-semibold text-[#2f6b4f]">Gestión de Flores</p>
+      <aside className="hidden w-64 shrink-0 bg-fucsia p-3 lg:block">
+        <div className="mb-6 px-2 pt-2"><Logo /></div>
         <Nav items={items} />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex items-center justify-between gap-2 border-b border-[#2f6b4f]/15 bg-white px-4 py-2">
-          <MenuMovil>
-            <Nav items={items} />
-          </MenuMovil>
-          <p className="ml-auto text-sm">
-            <span className="font-medium">{s.nombre}</span> <span className="capitalize text-[#2f6b4f]">({s.rol})</span>
-          </p>
-          <form action={logout}>
-            <button className="min-h-11 px-2 text-sm text-[#2f6b4f] underline">Cerrar sesión</button>
-          </form>
+        <header className="bg-fucsia text-white lg:bg-white lg:text-tinta">
+          <div className="flex items-center justify-between gap-2 px-4 py-2">
+            <MenuMovil>
+              <Nav items={items} />
+            </MenuMovil>
+            <div className="lg:hidden"><Logo /></div>
+            <p className="ml-auto hidden text-sm sm:block">
+              <span className="font-medium">{s.nombre}</span>{' '}
+              <span className="rounded-full bg-sol px-2 py-0.5 text-xs font-medium capitalize text-tinta">{s.rol}</span>
+            </p>
+            <form action={logout}>
+              <button className="min-h-11 whitespace-nowrap rounded-lg px-2 text-sm font-medium underline underline-offset-4 hover:bg-white/15 lg:text-fucsia lg:hover:bg-rosa">Cerrar sesión</button>
+            </form>
+          </div>
+          <div className="franja border-t-2 border-white lg:border-t-0" />
         </header>
-        <main className="flex-1 p-4">{children}</main>
+        <main className="flex-1 p-4 lg:p-6">{children}</main>
       </div>
     </div>
   );

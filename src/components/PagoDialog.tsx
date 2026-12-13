@@ -30,13 +30,13 @@ export function PagoDialog({ pedidoId, monto, metodos, devolucion = false }: { p
           <h2 className="text-lg font-semibold">{titulo}</h2>
           <Input label="Monto" name="monto" type="number" inputMode="numeric" min={1} defaultValue={monto} required />
           <label className="block text-sm font-medium">Método
-            <select name="metodo" className="mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base">
+            <select name="metodo" className="mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base">
               {metodos.map((m) => <option key={m}>{m}</option>)}
             </select>
           </label>
           {!devolucion && (
             <label className="block text-sm font-medium">Tipo
-              <select name="tipo" defaultValue="total" className="mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base">
+              <select name="tipo" defaultValue="total" className="mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base">
                 <option value="anticipo">Anticipo</option><option value="parcial">Parcial</option><option value="total">Total</option>
               </select>
             </label>
@@ -44,7 +44,7 @@ export function PagoDialog({ pedidoId, monto, metodos, devolucion = false }: { p
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <div className="flex gap-2">
             <Button disabled={pendiente} className="flex-1">Guardar</Button>
-            <button type="button" className="min-h-11 flex-1 rounded-lg border border-[#2f6b4f]/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
+            <button type="button" className="min-h-11 flex-1 rounded-lg border border-fucsia/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
           </div>
         </form>
       </dialog>

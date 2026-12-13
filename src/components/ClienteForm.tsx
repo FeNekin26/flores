@@ -38,7 +38,7 @@ export function ClienteForm({ ciudades, cliente, onSaved, telefonoInicial }: {
       <label className="block text-sm font-medium">
         Ciudad
         <select name="ciudad_id" defaultValue={cliente?.ciudad_id ?? ''} required
-          className="mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base">
+          className="mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base">
           <option value="" disabled>Seleccione…</option>
           {ciudades.map((c) => <option key={c.id} value={c.id}>{c.nombre}</option>)}
         </select>
@@ -66,7 +66,7 @@ export function ClienteForm({ ciudades, cliente, onSaved, telefonoInicial }: {
           )}
         </div>
       )}
-      {ok && cliente && <p role="status" className="text-sm text-[#2f6b4f]">Cambios guardados</p>}
+      {ok && cliente && <p role="status" className="text-sm text-fucsia">Cambios guardados</p>}
       <Button disabled={pendiente}>{cliente ? 'Guardar cambios' : 'Crear cliente'}</Button>
     </form>
   );

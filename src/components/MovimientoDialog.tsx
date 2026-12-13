@@ -39,7 +39,7 @@ export function MovimientoDialog({ tipo, productoId, nombre, costo }: { tipo: Ti
   return (
     <>
       <button type="button" onClick={() => { setError(''); formRef.current?.reset(); ref.current?.showModal(); }}
-        className="min-h-11 rounded-lg border border-[#2f6b4f]/40 px-3 text-sm font-medium text-[#2f6b4f]">{TITULO[tipo]}</button>
+        className="min-h-11 rounded-lg border border-fucsia/40 px-3 text-sm font-medium text-fucsia">{TITULO[tipo]}</button>
       <dialog ref={ref} className="m-auto w-[min(92vw,24rem)] rounded-xl p-4 backdrop:bg-black/40">
         <form ref={formRef} onSubmit={(e) => { e.preventDefault(); enviar(new FormData(e.currentTarget)); }} className="space-y-3">
           <h2 className="text-lg font-semibold">{TITULO[tipo]}: {nombre}</h2>
@@ -52,7 +52,7 @@ export function MovimientoDialog({ tipo, productoId, nombre, costo }: { tipo: Ti
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <div className="flex gap-2">
             <Button disabled={pendiente} className="flex-1">Guardar</Button>
-            <button type="button" className="min-h-11 flex-1 rounded-lg border border-[#2f6b4f]/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
+            <button type="button" className="min-h-11 flex-1 rounded-lg border border-fucsia/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
           </div>
         </form>
       </dialog>

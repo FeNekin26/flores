@@ -5,7 +5,7 @@ import { cambiarEstado, cancelarPedido } from '../actions';
 import { formatCLP } from '@/lib/format';
 import { ESTADO_PEDIDO } from '@/lib/pedido';
 
-const btn = 'min-h-11 rounded-lg border border-[#2f6b4f]/40 px-4 font-medium';
+const btn = 'min-h-11 rounded-lg border border-fucsia/40 px-4 font-medium';
 
 /** Cambio de estado y cancelación de un pedido abierto. */
 export function Acciones({ id, estado }: { id: number; estado: string }) {

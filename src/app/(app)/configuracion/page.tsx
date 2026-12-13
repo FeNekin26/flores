@@ -10,7 +10,7 @@ const TABS = [
   ['ciudades', 'Ciudades'], ['usuarios', 'Usuarios'], ['empresa', 'Empresa y pagos'],
 ] as const;
 
-const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 const Activo = ({ v }: { v: boolean }) => (
   <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" name="activo" defaultChecked={v} className="size-5" />Activo</label>
 );
@@ -56,7 +56,7 @@ async function Productos() {
       {data?.map((p) => (
         <Card key={p.id}>
           <form action={a.actualizarProducto.bind(null, p.id)} className="flex flex-wrap items-end gap-3">
-            <p className="w-full font-medium">{p.nombre} <span className="text-sm font-normal text-[#2f6b4f]">(stock físico {p.stock_fisico})</span></p>
+            <p className="w-full font-medium">{p.nombre} <span className="text-sm font-normal text-fucsia">(stock físico {p.stock_fisico})</span></p>
             <Input label="Costo" name="costo_adquisicion" type="number" min={0} defaultValue={p.costo_adquisicion} required />
             <Input label="Precio" name="precio_venta" type="number" min={0} defaultValue={p.precio_venta} required />
             <Input label="Umbral stock bajo" name="umbral_stock_bajo" type="number" min={0} defaultValue={p.umbral_stock_bajo} />
@@ -135,7 +135,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <nav className="flex flex-wrap gap-2">
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/configuracion?tab=${k}`}
-            className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium ${k === tab ? 'bg-[#2f6b4f] text-white' : 'bg-[#e8f3ec] text-[#2f6b4f]'}`}>{label}</Link>
+            className={`min-h-11 rounded-lg px-3 py-2 text-sm font-medium ${k === tab ? 'bg-fucsia text-white' : 'bg-rosa text-fucsia'}`}>{label}</Link>
         ))}
       </nav>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}

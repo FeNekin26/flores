@@ -9,7 +9,7 @@ export type LineaEntrega = { linea_id: number; producto: string; cantidad: numbe
 type Accion = 'en_reparto' | 'entregado' | 'no_entregado' | 'reprogramado';
 const TITULO: Record<Accion, string> = { en_reparto: 'En reparto', entregado: 'Entregado', no_entregado: 'No entregado', reprogramado: 'Reprogramar' };
 const FALLO = 'No se pudo guardar; revise antes de reintentar';
-const caja = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const caja = 'mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 /** Botones grandes de acción + diálogo. El evento_id se genera al abrir y se reutiliza en los reintentos. */
 export function EntregaDialog({ pedidoId, lineas, enReparto, hoy, repartidores, actual }: { pedidoId: number; lineas: LineaEntrega[]; enReparto: boolean; hoy: string; repartidores: { id: string; nombre: string }[] | null; actual: string | null }) {
@@ -47,7 +47,7 @@ export function EntregaDialog({ pedidoId, lineas, enReparto, hoy, repartidores, 
     });
   }
 
-  const btn = 'min-h-12 flex-1 basis-[45%] rounded-lg border border-[#2f6b4f] px-3 font-medium text-[#2f6b4f]';
+  const btn = 'min-h-12 flex-1 basis-[45%] rounded-lg border border-fucsia px-3 font-medium text-fucsia';
   return (
     <>
       <div className="flex flex-wrap gap-2">
@@ -82,7 +82,7 @@ export function EntregaDialog({ pedidoId, lineas, enReparto, hoy, repartidores, 
             {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
             <div className="flex gap-2">
               <Button disabled={pendiente} className="flex-1">{pendiente ? 'Guardando…' : 'Confirmar'}</Button>
-              <button type="button" className="min-h-11 flex-1 rounded-lg border border-[#2f6b4f]/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
+              <button type="button" className="min-h-11 flex-1 rounded-lg border border-fucsia/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
             </div>
           </form>
         )}

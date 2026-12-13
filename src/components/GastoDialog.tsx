@@ -7,7 +7,7 @@ import { CATEGORIAS_GASTO } from '@/lib/schemas';
 import { crearGasto, editarGasto, eliminarGasto } from '@/app/(app)/gastos/actions';
 
 export type GastoDatos = { id: number; descripcion: string; categoria: string; monto: number; fecha: string; metodo_pago: string | null; observaciones: string | null };
-const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-[#2f6b4f]/30 bg-white px-3 py-2 text-base';
+const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
 
 /** Botón + diálogo para crear (sin `gasto`) o editar/eliminar un gasto. */
 export function GastoDialog({ gasto, metodos, hoy }: { gasto?: GastoDatos; metodos: string[]; hoy: string }) {
@@ -40,7 +40,7 @@ export function GastoDialog({ gasto, metodos, hoy }: { gasto?: GastoDatos; metod
   return (
     <>
       <button type="button" onClick={() => { setError(''); formRef.current?.reset(); ref.current?.showModal(); }}
-        className={gasto ? 'min-h-11 rounded-lg border border-[#2f6b4f]/40 px-3 text-sm font-medium text-[#2f6b4f]' : 'min-h-11 rounded-lg bg-[#2f6b4f] px-4 font-medium text-white'}>
+        className={gasto ? 'min-h-11 rounded-lg border border-fucsia/40 px-3 text-sm font-medium text-fucsia' : 'min-h-11 rounded-lg bg-fucsia px-4 font-medium text-white'}>
         {gasto ? 'Editar' : 'Nuevo gasto'}
       </button>
       <dialog ref={ref} className="m-auto w-[min(92vw,26rem)] rounded-xl p-4 backdrop:bg-black/40">
@@ -59,7 +59,7 @@ export function GastoDialog({ gasto, metodos, hoy }: { gasto?: GastoDatos; metod
           {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
           <div className="flex gap-2">
             <Button disabled={pendiente} className="flex-1">Guardar</Button>
-            <button type="button" className="min-h-11 flex-1 rounded-lg border border-[#2f6b4f]/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
+            <button type="button" className="min-h-11 flex-1 rounded-lg border border-fucsia/40 px-4" onClick={() => ref.current?.close()}>Cancelar</button>
           </div>
           {gasto && (
             <button type="button" disabled={pendiente} className="min-h-11 w-full text-sm text-red-700 underline disabled:opacity-50"

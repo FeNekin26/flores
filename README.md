@@ -17,7 +17,7 @@ Esta guía explica, paso a paso, cómo publicarla con **Supabase** (base de dato
 
 ## 2. Aplicar las migraciones (crear las tablas)
 
-Las migraciones están en la carpeta `supabase/migrations` (de `0001` a `0015`) y **deben aplicarse en ese orden**. Elija una de estas dos formas.
+Las migraciones están en la carpeta `supabase/migrations` (de `0001` a `0016`) y **deben aplicarse en ese orden**. Elija una de estas dos formas.
 
 **Opción A, con la terminal** (en la carpeta del proyecto):
 
@@ -29,7 +29,7 @@ npx supabase db push
 
 El ID del proyecto aparece en la URL de Supabase (`https://<ID>.supabase.co`). Le pedirá la contraseña de la base de datos del paso 1.
 
-**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0015_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
+**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0016_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
 
 ## 3. Crear el primer administrador
 
@@ -66,6 +66,7 @@ where email = 'correo@ejemplo.cl';
 2. En **Configuración** cargue, en este orden: tipos de flor, tamaños, ciudades y productos (use "Crear todas las combinaciones faltantes" y luego ponga costo y precio a cada uno), y los datos de la empresa y métodos de pago.
 3. En la pestaña **Usuarios** cree a los vendedores y repartidores.
 4. En **Inventario**, el administrador registra el **Stock inicial** de cada producto.
+5. Para cargar clientes de una vez, entre a **Clientes → Importar contactos**. Exporte los contactos del teléfono: en Android, Contactos → Exportar (archivo `.vcf`); en iPhone, icloud.com → Contactos → Exportar vCard; en Google, contacts.google.com → Exportar → CSV de Google. Suba el archivo, elija la ciudad y revise el resumen antes de importar. Los teléfonos que ya existen no se modifican.
 
 ## Aviso importante: plan gratuito de Supabase
 

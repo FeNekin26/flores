@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Upload } from 'lucide-react';
 import { createClient } from '@/lib/supabase/server';
 import { formatCLP, limpiarBusqueda } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
@@ -17,8 +18,8 @@ function Item({ c }: { c: Fila }) {
   );
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; ciudad?: string; agrupar?: string }> }) {
-  const { q = '', ciudad = '', agrupar } = await searchParams;
+export default async function Page({ searchParams }: { searchParams: Promise<{ q?: string; ciudad?: string; agrupar?: string; importados?: string }> }) {
+  const { q = '', ciudad = '', agrupar, importados } = await searchParams;
   const supabase = await createClient();
   let query = supabase.from('v_clientes').select('id, nombre, telefono, ciudad, deuda, total_comprado').order('nombre');
   const limpio = limpiarBusqueda(q);
@@ -35,10 +36,16 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
 
   return (
     <div className="max-w-3xl space-y-4">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-semibold">Clientes</h1>
-        <Link href="/clientes/nuevo" className="inline-flex min-h-11 items-center rounded-lg bg-fucsia px-4 font-medium text-white">Nuevo cliente</Link>
+        <div className="flex gap-2">
+          <Link href="/clientes/importar" className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-fucsia px-4 font-medium text-fucsia">
+            <Upload size={18} aria-hidden /> Importar contactos
+          </Link>
+          <Link href="/clientes/nuevo" className="inline-flex min-h-11 items-center rounded-lg bg-fucsia px-4 font-medium text-white">Nuevo cliente</Link>
+        </div>
       </div>
+      {/^\d+$/.test(importados ?? '') && <p role="status" className="rounded-lg bg-rosa p-3 text-sm">Se importaron {importados} clientes</p>}
       <Filtros q={q} ciudad={ciudad} agrupar={!!agrupar} ciudades={ciudades ?? []} />
       <Card>
         {filas.length === 0 ? <p className="text-sm">No hay clientes que coincidan.</p> : agrupar ? (

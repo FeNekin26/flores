@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { formatCLP } from '@/lib/format';
 import { Card } from '@/components/ui/Card';
+import { GraficoBarras, type Punto } from '@/components/GraficoBarras';
 
 export type Indicadores = {
   pedidos_hoy: number; pedidos_pendientes: number; entregas_hoy_realizadas: number; entregas_pendientes: number;
@@ -13,9 +14,14 @@ export type Indicadores = {
   productos_stock_bajo: number; pedidos_falta_stock: number;
 };
 
+export type Graficos = {
+  ventas_meses: Punto[]; ganancia_meses: Punto[] | null; top_productos: Punto[];
+  ventas_ciudad: Punto[]; pedidos_estado: Punto[];
+};
+
 const TABLAS = ['pedidos', 'pagos', 'gastos', 'movimientos_stock', 'eventos_entrega'];
 
-export function IndicadoresPanel({ datos, hoy, esAdmin }: { datos: Indicadores; hoy: string; esAdmin: boolean }) {
+export function IndicadoresPanel({ datos, graficos, hoy, esAdmin }: { datos: Indicadores; graficos: Graficos | null; hoy: string; esAdmin: boolean }) {
   const router = useRouter();
 
   useEffect(() => {
@@ -56,7 +62,19 @@ export function IndicadoresPanel({ datos, hoy, esAdmin }: { datos: Indicadores; 
           return <li key={titulo}>{href ? <Link href={href} className="block h-full">{cuerpo}</Link> : cuerpo}</li>;
         })}
       </ul>
-      <Card className="bg-rosa"><p className="text-sm">Gráficos disponibles en la siguiente fase</p></Card>
+      {graficos ? (
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+          <GraficoBarras titulo="Ventas de los últimos 6 meses" datos={graficos.ventas_meses} formato="clp" />
+          {graficos.ganancia_meses && (
+            <GraficoBarras titulo="Ganancia neta de los últimos 6 meses" datos={graficos.ganancia_meses} formato="clp" />
+          )}
+          <GraficoBarras titulo="Productos más vendidos (30 días)" datos={graficos.top_productos} orientacion="horizontal" />
+          <GraficoBarras titulo="Ventas por ciudad (30 días)" datos={graficos.ventas_ciudad} formato="clp" orientacion="horizontal" />
+          <GraficoBarras titulo="Pedidos por estado (30 días)" datos={graficos.pedidos_estado} orientacion="horizontal" />
+        </div>
+      ) : (
+        <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudieron cargar los gráficos.</p>
+      )}
     </>
   );
 }

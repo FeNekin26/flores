@@ -47,15 +47,18 @@ where email = 'correo@ejemplo.cl';
 
 1. Suba este repositorio a GitHub (si aún no está).
 2. Cree una cuenta en <https://vercel.com>, pulse **Add New → Project** e importe el repositorio.
-3. Antes de desplegar, en **Environment Variables** agregue estas tres variables con los datos del paso 1:
+3. Antes de desplegar, en **Environment Variables** agregue estas cuatro variables con los datos del paso 1:
 
 | Variable | Valor |
 | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Project URL |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon public key |
 | `SUPABASE_SERVICE_ROLE_KEY` | service_role key (secreta, solo la usa el servidor) |
+| `CRON_SECRET` | un texto largo al azar (secreta); Vercel lo usa para autorizar el respaldo diario automático |
 
 4. Pulse **Deploy**. Al terminar, Vercel le entrega la dirección del sitio.
+
+**Respaldo diario:** cada día a las 08:00 UTC Vercel llama a `/api/respaldo-diario` (configurado en `vercel.json`) y el respaldo queda en Supabase Storage, bucket `respaldos` (privado; se conservan los últimos 30). Se ven y descargan en **Configuración → Respaldos**.
 
 ## 5. Primer uso
 

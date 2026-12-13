@@ -3,11 +3,14 @@ import { createClient, getSesion } from '@/lib/supabase/server';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Card } from '@/components/ui/Card';
+import { createAdminClient } from '@/lib/supabase/admin';
+import { BUCKET } from '@/lib/respaldo-storage';
+import { RestaurarForm } from './RestaurarForm';
 import * as a from './actions';
 
 const TABS = [
   ['tipos', 'Tipos de flor'], ['tamanos', 'Tamaños'], ['productos', 'Productos'],
-  ['ciudades', 'Ciudades'], ['usuarios', 'Usuarios'], ['empresa', 'Empresa y pagos'],
+  ['ciudades', 'Ciudades'], ['usuarios', 'Usuarios'], ['empresa', 'Empresa y pagos'], ['respaldos', 'Respaldos'],
 ] as const;
 
 const sel = 'mt-1 block min-h-11 w-full rounded-lg border border-tierra/30 bg-white px-3 py-2 text-base';
@@ -125,8 +128,38 @@ async function Empresa() {
   );
 }
 
-export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; error?: string }> }) {
-  const { tab: t, error } = await searchParams;
+async function Respaldos() {
+  const storage = createAdminClient().storage.from(BUCKET);
+  const { data } = await storage.list('', { limit: 1000, sortBy: { column: 'name', order: 'desc' } });
+  const archivos = await Promise.all((data ?? []).filter((o) => o.name.endsWith('.json')).map(async (o) => ({
+    nombre: o.name,
+    fecha: o.created_at ? new Date(o.created_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }) : '',
+    kb: Math.max(1, Math.round(((o.metadata as { size?: number } | null)?.size ?? 0) / 1024)),
+    url: (await storage.createSignedUrl(o.name, 60)).data?.signedUrl,
+  })));
+  return (
+    <div className="space-y-4">
+      <Card className="space-y-2">
+        <p className="text-sm">Descargue una copia de todos los datos en un archivo JSON.</p>
+        <a href="/configuracion/respaldo" className="inline-flex min-h-11 items-center rounded-lg bg-fucsia px-4 py-2 font-medium text-white">Descargar respaldo</a>
+      </Card>
+      <Card className="space-y-2">
+        <h2 className="font-semibold">Respaldos guardados</h2>
+        {archivos.length === 0 && <p className="text-sm text-tierra">Aún no hay respaldos guardados.</p>}
+        {archivos.map((f) => (
+          <div key={f.nombre} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>{f.nombre} <span className="text-tierra">({f.fecha}, {f.kb} KB)</span></span>
+            {f.url && <a href={f.url} className="min-h-11 py-2 text-fucsia underline">Descargar</a>}
+          </div>
+        ))}
+      </Card>
+      <Card><h2 className="mb-2 font-semibold">Restaurar</h2><RestaurarForm /></Card>
+    </div>
+  );
+}
+
+export default async function Page({ searchParams }: { searchParams: Promise<{ tab?: string; error?: string; ok?: string }> }) {
+  const { tab: t, error, ok } = await searchParams;
   const tab = TABS.some(([k]) => k === t) ? t! : 'tipos';
   const s = await getSesion();
   return (
@@ -139,12 +172,14 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         ))}
       </nav>
       {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">{error}</p>}
+      {ok && <p role="status" className="rounded-lg bg-green-50 p-3 text-sm text-green-800">Respaldo restaurado correctamente.</p>}
       {tab === 'tipos' && <Catalogo tabla="tipos_flor" titulo="tipo de flor" />}
       {tab === 'tamanos' && <Catalogo tabla="tamanos_flor" titulo="tamaño" />}
       {tab === 'productos' && <Productos />}
       {tab === 'ciudades' && <Catalogo tabla="ciudades" titulo="ciudad" />}
       {tab === 'usuarios' && <Usuarios yo={s?.userId ?? ''} />}
       {tab === 'empresa' && <Empresa />}
+      {tab === 'respaldos' && <Respaldos />}
     </div>
   );
 }

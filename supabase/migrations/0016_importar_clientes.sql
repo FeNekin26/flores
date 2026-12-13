@@ -8,7 +8,7 @@ declare
   v_total int;
   v_nuevos int;
 begin
-  if public.rol_actual() not in ('admin', 'vendedor') then
+  if public.rol_actual() is null or public.rol_actual() not in ('admin', 'vendedor') then
     raise exception 'No tiene permiso para esta operación' using errcode = 'P0001';
   end if;
   if p_contactos is null or jsonb_typeof(p_contactos) <> 'array' then

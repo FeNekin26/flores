@@ -78,7 +78,7 @@ export function Importador({ ciudades }: { ciudades: { id: number; nombre: strin
         </div>
       )}
       <Button type="button" onClick={importar} disabled={!vista || vista.nuevos === 0 || guardando} className="w-full">
-        {guardando ? 'Importando…' : `Importar ${vista?.nuevos ?? 0} clientes`}
+        {guardando ? 'Importando…' : `Importar ${vista?.nuevos ?? 0} ${vista?.nuevos === 1 ? 'cliente' : 'clientes'}`}
       </Button>
     </div>
   );

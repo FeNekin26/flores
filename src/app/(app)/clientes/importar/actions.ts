@@ -5,10 +5,10 @@ import { rpc, type Resultado } from '@/lib/supabase/server';
 import type { Contacto } from '@/lib/importar';
 
 const esquema = z.object({
-  ciudadId: z.number().int().positive(),
+  ciudadId: z.number().int().positive('Ciudad no válida'),
   contactos: z.array(z.object({
-    nombre: z.string().trim().min(2).max(80),
-    telefono: z.string().regex(/^\+56[2-9]\d{8}$/),
+    nombre: z.string().trim().min(2, 'Nombre inválido').max(80, 'Nombre inválido'),
+    telefono: z.string().regex(/^\+56[2-9]\d{8}$/, 'Teléfono inválido'),
   })).max(5000, 'Máximo 5000 contactos por importación'),
 });
 

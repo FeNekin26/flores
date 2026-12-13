@@ -45,7 +45,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
           <Link href="/clientes/nuevo" className="inline-flex min-h-11 items-center rounded-lg bg-fucsia px-4 font-medium text-white">Nuevo cliente</Link>
         </div>
       </div>
-      {/^\d+$/.test(importados ?? '') && <p role="status" className="rounded-lg bg-rosa p-3 text-sm">Se importaron {importados} clientes</p>}
+      {/^\d+$/.test(importados ?? '') && <p role="status" className="rounded-lg bg-rosa p-3 text-sm">{importados === '1' ? 'Se importó 1 cliente' : `Se importaron ${importados} clientes`}</p>}
       <Filtros q={q} ciudad={ciudad} agrupar={!!agrupar} ciudades={ciudades ?? []} />
       <Card>
         {filas.length === 0 ? <p className="text-sm">No hay clientes que coincidan.</p> : agrupar ? (

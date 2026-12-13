@@ -42,6 +42,22 @@ describe('importar_clientes', () => {
       await expect(db.query('select importar_clientes($1, $2::jsonb, true)', [cid, contactos])).rejects.toThrow(/No tiene permiso/);
     });
   });
+  it('usuario desactivado sin permiso', async () => {
+    await withTx(async (db) => {
+      const v = await crearUsuario(db, 'vendedor', 'Baja');
+      const cid = await ciudad(db);
+      await db.query('update perfiles set activo = false where id = $1', [v]);
+      await asUser(db, v);
+      await expect(db.query('select importar_clientes($1, $2::jsonb, false)', [cid, contactos])).rejects.toThrow(/No tiene permiso para esta operación/);
+    });
+  });
+  it('usuario sin perfil sin permiso', async () => {
+    await withTx(async (db) => {
+      const cid = await ciudad(db);
+      await asUser(db, '00000000-0000-0000-0000-000000000001');
+      await expect(db.query('select importar_clientes($1, $2::jsonb, false)', [cid, contactos])).rejects.toThrow(/No tiene permiso para esta operación/);
+    });
+  });
   it('ciudad inactiva o inexistente', async () => {
     await withTx(async (db) => {
       const adm = await crearUsuario(db, 'admin', 'Adm');

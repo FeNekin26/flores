@@ -1,3 +1,4 @@
+import { LogOut } from 'lucide-react';
 import { redirect } from 'next/navigation';
 import { getSesion } from '@/lib/supabase/server';
 import { menuParaRol } from '@/lib/menu';
@@ -11,7 +12,7 @@ function Logo() {
   return (
     <div className="flex items-center gap-2">
       <span className="grid size-10 place-items-center rounded-full bg-white"><Marca size={34} /></span>
-      <span className="whitespace-nowrap text-base font-semibold text-white lg:text-lg">Gestión de Flores</span>
+      <span className="hidden whitespace-nowrap text-base sm:inline font-semibold text-white lg:text-lg">Gestión de Flores</span>
     </div>
   );
 }
@@ -39,7 +40,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </p>
             <Notificaciones />
             <form action={logout}>
-              <button className="min-h-11 whitespace-nowrap rounded-lg px-2 text-sm font-medium underline underline-offset-4 hover:bg-white/15 lg:text-fucsia lg:hover:bg-rosa">Cerrar sesión</button>
+              <button aria-label="Cerrar sesión" className="grid min-h-11 min-w-11 place-items-center whitespace-nowrap rounded-lg px-2 text-sm font-medium hover:bg-white/15 sm:underline sm:underline-offset-4 lg:text-fucsia lg:hover:bg-rosa">
+                <LogOut aria-hidden className="size-5 sm:hidden" />
+                <span className="hidden sm:inline">Cerrar sesión</span>
+              </button>
             </form>
           </div>
           <div className="franja border-t-2 border-white lg:border-t-0" />

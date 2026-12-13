@@ -135,7 +135,7 @@ async function Respaldos() {
     nombre: o.name,
     fecha: o.created_at ? new Date(o.created_at).toLocaleString('es-CL', { timeZone: 'America/Santiago' }) : '',
     kb: Math.max(1, Math.round(((o.metadata as { size?: number } | null)?.size ?? 0) / 1024)),
-    url: (await storage.createSignedUrl(o.name, 60)).data?.signedUrl,
+    url: (await storage.createSignedUrl(o.name, 3600)).data?.signedUrl,
   })));
   return (
     <div className="space-y-4">
@@ -179,7 +179,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       {tab === 'ciudades' && <Catalogo tabla="ciudades" titulo="ciudad" />}
       {tab === 'usuarios' && <Usuarios yo={s?.userId ?? ''} />}
       {tab === 'empresa' && <Empresa />}
-      {tab === 'respaldos' && <Respaldos />}
+      {tab === 'respaldos' && s?.rol === 'admin' && <Respaldos />}
     </div>
   );
 }

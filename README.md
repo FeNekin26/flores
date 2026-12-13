@@ -29,7 +29,15 @@ npx supabase db push
 
 El ID del proyecto aparece en la URL de Supabase (`https://<ID>.supabase.co`). Le pedirá la contraseña de la base de datos del paso 1.
 
-**Opción B, sin terminal:** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0016_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
+**Opción B, sin terminal (instalación nueva):** abra **SQL Editor** en Supabase y, uno por uno y en orden (`0001_…`, `0002_…`, hasta `0016_…`), pegue el contenido de cada archivo y pulse **Run**. No se salte ninguno.
+
+### Actualizar una instalación existente
+
+Si la base de datos ya está funcionando con la aplicación, **no** vuelva a ejecutar `0001`–`0011`: solo faltan las migraciones nuevas **0012 a 0016**.
+
+1. Aplíquelas con `npx supabase db push` (aplica solo las pendientes) o, en **SQL Editor**, pegue y ejecute únicamente `0012_…` a `0016_…`, en ese orden.
+2. En Vercel, **Settings → Environment Variables**, agregue `CRON_SECRET` en **Production** (un texto largo al azar que usted inventa).
+3. Vuelva a desplegar (**Redeploy**): las variables nuevas solo llegan a los despliegues nuevos.
 
 ## 3. Crear el primer administrador
 
@@ -47,7 +55,7 @@ where email = 'correo@ejemplo.cl';
 
 1. Suba este repositorio a GitHub (si aún no está).
 2. Cree una cuenta en <https://vercel.com>, pulse **Add New → Project** e importe el repositorio.
-3. Antes de desplegar, en **Environment Variables** agregue estas cuatro variables con los datos del paso 1:
+3. Antes de desplegar, en **Environment Variables** agregue estas cuatro variables (las tres primeras con los datos del paso 1; `CRON_SECRET` la inventa usted):
 
 | Variable | Valor |
 | --- | --- |
@@ -58,7 +66,7 @@ where email = 'correo@ejemplo.cl';
 
 4. Pulse **Deploy**. Al terminar, Vercel le entrega la dirección del sitio.
 
-**Respaldo diario:** cada día a las 08:00 UTC Vercel llama a `/api/respaldo-diario` (configurado en `vercel.json`) y el respaldo queda en Supabase Storage, bucket `respaldos` (privado; se conservan los últimos 30). Se ven y descargan en **Configuración → Respaldos**.
+**Respaldo diario:** cada día a las 08:00 UTC Vercel llama a `/api/respaldo-diario` (configurado en `vercel.json`) y el respaldo queda en Supabase Storage, bucket `respaldos` (privado; de los respaldos diarios `diario-*` se conservan los últimos 30; los `antes-de-restaurar-*` no se borran). Se ven y descargan en **Configuración → Respaldos**.
 
 ## 5. Primer uso
 
@@ -82,7 +90,7 @@ dockerd > /tmp/dockerd.log 2>&1 &   # solo si el servicio de Docker no está act
 npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
 ```
 
-`supabase start` muestra las claves locales; póngalas en `.env.local` con las tres variables de arriba (la URL local es `http://127.0.0.1:54321`).
+`supabase start` muestra las claves locales; póngalas en `.env.local` con las cuatro variables de arriba (`CRON_SECRET` es opcional en local; la URL local es `http://127.0.0.1:54321`).
 
 | Comando | Qué hace |
 | --- | --- |

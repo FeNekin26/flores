@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { createClient } from '@/lib/supabase/client';
 import { formatCLP } from '@/lib/format';
+import { ESTADO_PEDIDO } from '@/lib/pedido';
 import { Card } from '@/components/ui/Card';
 import { BotonWhatsapp } from '@/components/BotonWhatsapp';
 import { msgResumenDia, type Miembro } from '@/lib/whatsapp';
@@ -73,7 +74,7 @@ export function IndicadoresPanel({ datos, graficos, equipo, hoy, esAdmin }: { da
           )}
           <GraficoBarras titulo="Productos más vendidos (30 días)" datos={graficos.top_productos} orientacion="horizontal" />
           <GraficoBarras titulo="Ventas por ciudad (30 días)" datos={graficos.ventas_ciudad} formato="clp" orientacion="horizontal" />
-          <GraficoBarras titulo="Pedidos por estado (30 días)" datos={graficos.pedidos_estado} orientacion="horizontal" />
+          <GraficoBarras titulo="Pedidos por estado (30 días)" datos={graficos.pedidos_estado.map((p) => ({ ...p, clave: ESTADO_PEDIDO[p.clave] ?? p.clave }))} orientacion="horizontal" />
         </div>
       ) : (
         <p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-red-800">No se pudieron cargar los gráficos.</p>

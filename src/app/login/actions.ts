@@ -9,7 +9,8 @@ export async function login(_: string | null, formData: FormData): Promise<strin
     email: String(formData.get('email') ?? '').trim(),
     password: String(formData.get('password') ?? ''),
   });
-  if (error) return 'Correo o contraseña incorrectos';
+  if (error?.code === 'invalid_credentials') return 'Correo o contraseña incorrectos';
+  if (error) return `No se pudo iniciar sesión: ${error.message}`;
   const sesion = await getSesion();
   redirect(sesion ? menuParaRol(sesion.rol)[0].href : '/login?error=desactivado');
 }

@@ -20,7 +20,9 @@ export type Respaldo = {
 const esquema = z.object({
   formato: z.literal('flores-respaldo'),
   version: z.literal(1),
-  tablas: z.record(z.string(), z.array(z.record(z.string(), z.unknown()))),
+  tablas: z.looseObject(
+    Object.fromEntries(TABLAS_RESPALDO.map((t) => [t, z.array(z.record(z.string(), z.unknown()))])),
+  ),
 });
 
 export function esRespaldo(x: unknown): x is Respaldo {

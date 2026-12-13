@@ -20,7 +20,7 @@ begin
     raise exception 'El archivo no es un respaldo válido' using errcode = 'P0001';
   end if;
   foreach t in array v_tablas loop
-    if coalesce(jsonb_typeof(p->'tablas'->t), 'array') <> 'array' then
+    if jsonb_typeof(p->'tablas'->t) is distinct from 'array' then
       raise exception 'El archivo no es un respaldo válido' using errcode = 'P0001';
     end if;
   end loop;
@@ -32,28 +32,32 @@ begin
   execute 'truncate ' || (select string_agg(format('public.%I', x), ', ') from unnest(v_tablas) x)
     || ' restart identity cascade';
 
-  foreach t in array v_tablas loop
-    select string_agg(format('%I', a.attname), ', ' order by a.attnum),
-           string_agg(case a.attname
-             when 'repartidor_id' then 'case when exists (select 1 from public.perfiles x where x.id = r.repartidor_id) then r.repartidor_id end'
-             when 'cerrada_por' then 'case when exists (select 1 from auth.users x where x.id = r.cerrada_por) then r.cerrada_por end'
-             else format('r.%I', a.attname) end, ', ' order by a.attnum)
-      into v_cols, v_exprs
-      from pg_attribute a
-     where a.attrelid = format('public.%I', t)::regclass and a.attnum > 0
-       and not a.attisdropped and a.attgenerated = '';
-    execute format('insert into public.%I (%s) overriding system value select %s from jsonb_populate_recordset(null::public.%I, $1) r',
-      t, v_cols, v_exprs, t)
-      using coalesce(p->'tablas'->t, '[]'::jsonb);
+  begin -- cualquier error de carga (columnas, tipos, claves foráneas) se informa en español
+    foreach t in array v_tablas loop
+      select string_agg(format('%I', a.attname), ', ' order by a.attnum),
+             string_agg(case a.attname
+               when 'repartidor_id' then 'case when exists (select 1 from public.perfiles x where x.id = r.repartidor_id) then r.repartidor_id end'
+               when 'cerrada_por' then 'case when exists (select 1 from auth.users x where x.id = r.cerrada_por) then r.cerrada_por end'
+               else format('r.%I', a.attname) end, ', ' order by a.attnum)
+        into v_cols, v_exprs
+        from pg_attribute a
+       where a.attrelid = format('public.%I', t)::regclass and a.attnum > 0
+         and not a.attisdropped and a.attgenerated = '';
+      execute format('insert into public.%I (%s) overriding system value select %s from jsonb_populate_recordset(null::public.%I, $1) r',
+        t, v_cols, v_exprs, t)
+        using p->'tablas'->t;
 
-    for v_col in
-      select a.attname from pg_attribute a
-       where a.attrelid = format('public.%I', t)::regclass and a.attidentity <> '' and not a.attisdropped
-    loop
-      execute format('select setval(pg_get_serial_sequence(%L, %L), coalesce(max(%I), 0) + 1, false) from public.%I',
-        'public.' || t, v_col, v_col, t);
+      for v_col in
+        select a.attname from pg_attribute a
+         where a.attrelid = format('public.%I', t)::regclass and a.attidentity <> '' and not a.attisdropped
+      loop
+        execute format('select setval(pg_get_serial_sequence(%L, %L), coalesce(max(%I), 0) + 1, false) from public.%I',
+          'public.' || t, v_col, v_col, t);
+      end loop;
     end loop;
-  end loop;
+  exception when others then
+    raise exception 'El archivo de respaldo está dañado o incompleto' using errcode = 'P0001';
+  end;
 
   insert into public.configuracion (id) values (1) on conflict do nothing;
   if public.semana_actual() is null then

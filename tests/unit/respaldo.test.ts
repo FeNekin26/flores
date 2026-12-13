@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { crearRespaldo, esRespaldo, TABLAS_RESPALDO } from '@/lib/respaldo';
 
-const valido = { formato: 'flores-respaldo', version: 1, creado_en: '2026-12-13T12:00:00.000Z', tablas: { ciudades: [{ id: 1 }] } };
+const tablas = Object.fromEntries(TABLAS_RESPALDO.map((t) => [t, [] as Record<string, unknown>[]]));
+const valido = { formato: 'flores-respaldo', version: 1, creado_en: '2026-12-13T12:00:00.000Z', tablas: { ...tablas, ciudades: [{ id: 1 }] } };
 
 describe('esRespaldo', () => {
   it('acepta un respaldo válido', () => {
@@ -12,7 +13,12 @@ describe('esRespaldo', () => {
     expect(esRespaldo({ formato: valido.formato, version: 1, creado_en: valido.creado_en })).toBe(false);
     expect(esRespaldo(null)).toBe(false);
     expect(esRespaldo({ ...valido, formato: 'otro' })).toBe(false);
-    expect(esRespaldo({ ...valido, tablas: { ciudades: 'x' } })).toBe(false);
+    expect(esRespaldo({ ...valido, tablas: { ...tablas, ciudades: 'x' } })).toBe(false);
+  });
+  it('rechaza tablas vacías o a las que les falta una tabla', () => {
+    expect(esRespaldo({ ...valido, tablas: {} })).toBe(false);
+    const sinGastos = Object.fromEntries(Object.entries(valido.tablas).filter(([t]) => t !== 'gastos'));
+    expect(esRespaldo({ ...valido, tablas: sinGastos })).toBe(false);
   });
 });
 

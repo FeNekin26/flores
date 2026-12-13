@@ -144,6 +144,37 @@ describe('restaurar_respaldo', () => {
     });
   });
 
+  it('tablas vacías o incompletas no borran nada', async () => {
+    await withTx(async (db) => {
+      const s = await escenario(db);
+      const respaldo = await armarRespaldo(db);
+      const antes = await conteos(db);
+      const sinGastos = { ...respaldo, tablas: { ...respaldo.tablas } };
+      delete sinGastos.tablas.gastos;
+      await asUser(db, s.admin);
+      for (const malo of [{ ...respaldo, tablas: {} }, sinGastos]) {
+        const e = await expectError(db, 'select restaurar_respaldo($1::jsonb)', [JSON.stringify(malo)]);
+        expect(e.message).toBe('El archivo no es un respaldo válido');
+      }
+      expect(await conteos(db)).toEqual(antes);
+    });
+  });
+
+  it('filas dañadas: error en español y datos intactos', async () => {
+    await withTx(async (db) => {
+      const s = await escenario(db);
+      const respaldo = await armarRespaldo(db);
+      const antes = await conteos(db);
+      const stockAntes = await stock(db);
+      for (const l of respaldo.tablas.lineas_pedido) l.pedido_id = 999999;
+      await asUser(db, s.admin);
+      const e = await expectError(db, 'select restaurar_respaldo($1::jsonb)', [JSON.stringify(respaldo)]);
+      expect(e).toMatchObject({ code: 'P0001', message: 'El archivo de respaldo está dañado o incompleto' });
+      expect(await conteos(db)).toEqual(antes);
+      expect(await stock(db)).toEqual(stockAntes);
+    });
+  });
+
   it('vendedor no tiene permiso', async () => {
     await withTx(async (db) => {
       await escenario(db);

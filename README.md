@@ -78,7 +78,7 @@ Requiere Node 22 y Docker.
 ```bash
 npm install
 dockerd > /tmp/dockerd.log 2>&1 &   # solo si el servicio de Docker no está activo
-npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,storage-api,mailpit,postgres-meta
+npx supabase start -x studio,imgproxy,edge-runtime,logflare,vector,supavisor,mailpit,postgres-meta
 ```
 
 `supabase start` muestra las claves locales; póngalas en `.env.local` con las tres variables de arriba (la URL local es `http://127.0.0.1:54321`).

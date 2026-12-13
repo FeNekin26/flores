@@ -14,6 +14,8 @@ export async function POST(request: NextRequest) {
   const s = await getSesion();
   if (s?.rol !== 'admin') return NextResponse.json({ error: 'No autorizado' }, { status: 403 });
 
+  if (Number(request.headers.get('content-length') ?? 0) > MAX_BYTES) return fallo('El archivo es demasiado grande (máximo 4 MB)');
+
   let form: FormData;
   try { form = await request.formData(); } catch { return fallo('No se pudo leer el formulario'); }
   if (form.get('confirmacion') !== 'RESTAURAR') return fallo('Escriba RESTAURAR para confirmar');
